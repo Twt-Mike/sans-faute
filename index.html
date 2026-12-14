@@ -208,6 +208,23 @@ summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
 @media(max-width:380px){.dailyNav button{font-size:12px}.penActions button{font-size:14px;padding:12px}.jhero h1{font-size:24px}.jhero .jlesson{font-size:12px}.kchar{font-size:57px}}
 
 
+
+#studyLine{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;font-size:13px;font-weight:600;color:var(--muted)}
+#studyStage{border-radius:9px;background:var(--accent-soft);color:var(--accent);padding:6px 10px;font-weight:700;flex:none}
+#studyPast{text-align:right}
+#pCard[data-coach="on"]{border:0}
+#pCard[data-coach="on"] #pCtx{margin:0 0 8px;letter-spacing:.06em}
+#pCard[data-coach="on"] #jhead{font-size:32px;line-height:1.65;margin:6px 0}
+#pCard[data-coach="on"] #pRefs{font-weight:600;color:var(--muted)}
+#pCard[data-coach="on"] #aShow{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+#pCard[data-coach="on"] #pGuide{line-height:1.55;color:var(--ink);font-size:15px}
+#pCard[data-coach="on"] #pAnsText{font-size:24px;line-height:1.75}
+#pCard[data-coach="on"] .ghostbtn{min-height:44px}
+#pCard[data-coach="on"] + .micarea{padding:21px 0 10px}
+#pCard[data-coach="on"] + .micarea .live:empty{display:none}
+#pCard[data-coach="on"][data-result="yes"] .pactions,#pCard[data-coach="on"][data-result="yes"] + .micarea{display:none}
+#pCard[data-coach="on"] ~ #fb{margin-top:14px}
+#fbMsg{white-space:pre-line;line-height:1.5}
 </style>
 </head>
 <body>
@@ -239,7 +256,7 @@ summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
     </div>
     <div class="bar"><i id="pBar"></i></div>
     <div class="card" id="pCard">
-      <div class="ctx" id="pCtx"></div>
+      <div id="studyLine" hidden><span id="studyStage"></span><span id="studyPast"></span></div><div class="ctx" id="pCtx"></div>
       <div class="prev" id="pPrev" hidden></div>
       <div class="them" id="pThem" hidden><button id="jhear" hidden>Show Japanese</button><div class="themtext" id="pThemText"></div><button class="mini" id="pThemHear" aria-label="Listen to their line">🔊</button><div class="themen" id="pThemEn"></div><button hidden id="jtrans">Show English</button></div>
       <div id="jhead" hidden></div><div class="ptext" id="pText"></div>
@@ -1143,6 +1160,12 @@ function judge(item,text){
   const L=item.lang, C=compile(item), extra=(ST.extra[item.id]||[]);
   if(!String(text||"").trim()) return {st:"nocatch",msg:"Nothing came through that time."};
   if(L==="ja"){
+    // This malformed dictation doubles ら. Ask before scoring, never merge kana in general.
+    if(item.jp&&item.plain.includes("割らな")&&jaClean(text).includes("笑らな")){
+      const repaired=jaClean(text).replace("笑らな","割らな");
+      if(repaired===jaClean(item.plain)||jaCands(repaired).some(c=>!c.wild&&C.set.has(c.s)))
+        return {st:"unsure",key:"＊",msg:"The phone may have added an extra ら. Did you say "+JP.read(item.ans)+"? This won’t count as a miss."};
+    }
     const cands=jaCands(text); if(item.jp&&jaClean(item.plain)===jaClean(text))return {st:"ok",key:jaClean(text)}; if(!cands.length) return {st:"nocatch",msg:"Nothing came through that time."};
     for(const c of cands){ if(extra.includes(c.s)||(!c.wild&&C.set.has(c.s))) return {st:"ok",key:c.s}; }
     for(const c of cands){ if(!c.wild) continue; const re=new RegExp("^"+c.re+"$"); const a=C.list.find(a=>re.test(a));
@@ -1830,8 +1853,8 @@ function setMic(m){ mode=m; const b=$("mic"); b.classList.toggle("on",m==="liste
   b.setAttribute("aria-label",m==="listen"?"Stop listening":"Start speaking");
   if(m==="listen") $("micLabel").textContent="Listening… tap when you're done";
   else if(m==="idle"&&S&&S.q[S.i]) $("micLabel").textContent=SRC?`Tap and say it in ${LANGS[S.q[S.i].it.lang].en}`:"Speech recognition isn't available in this browser. Use Safari on iPhone."; }
-$("aHint").onclick=()=>{ if(S.mode==="jp"){cur().peek=true;JP.checkpoint()} $("pHint").hidden=!$("pHint").hidden; };
-$("aShow").onclick=()=>{ const e=cur(); const open=$("pAns").hidden; $("pAns").hidden=!open; $("aShow").textContent=open?"Hide answer":"Show answer"; if(open){ e.peek=true; e.helped=true; JP.checkpoint(); if(!SRC||S.L==="ja") $("selfCheck").hidden=false; } };
+$("aHint").onclick=()=>{ if(cur().it.jp)return JP.revealHelp(true); if(S.mode==="jp"){cur().peek=true;JP.checkpoint()} $("pHint").hidden=!$("pHint").hidden; };
+$("aShow").onclick=()=>{ if(cur().it.jp)return JP.revealHelp(false); const e=cur(); const open=$("pAns").hidden; $("pAns").hidden=!open; $("aShow").textContent=open?"Hide answer":"Show answer"; if(open){ e.peek=true; e.helped=true; JP.checkpoint(); if(!SRC||S.L==="ja") $("selfCheck").hidden=false; } };
 $("pAnsHear").onclick=()=>{ const it=cur().it; say(it.ans||it.plain,it.lang); };
 $("pThemHear").onclick=()=>{ const it=cur().it; say(it.them,it.lang); };
 $("aSkip").onclick=()=>{ if(S.mode==="meet"){ stopAll(); return meetBegin(true); } next(); };
@@ -1841,7 +1864,8 @@ $("mic").onclick=()=>{ if(mode==="listen") finish(); else if(mode==="idle") list
 const LT={tok:0,t0:0,started:0,lastRes:0,lastVoice:0,voiceEver:false,ms:null,loop:null,hard:null};
 function micLevel(rms){ const now=Date.now(); if(rms>VOICE){ LT.lastVoice=now; LT.voiceEver=true; }
   const w=$("micWrap"); if(w){ w.classList.add("lv"); $("micLvl").style.transform=`scale(${(1+Math.min(1,rms*14)*0.45).toFixed(3)})`; } }
-async function listen(){ if(!SRC||mode!=="idle"||mtBusy) return; const it=cur().it, tok=++LT.tok;
+async function listen(){ if(!SRC||mode!=="idle"||mtBusy) return; if(cur().comparing){cur().peek=true;cur().comparing=false;JP.checkpoint()} const it=cur().it, tok=++LT.tok;
+  if(it.jp&&!$("fb").hidden)JP.retrySpeech();
   if("speechSynthesis" in window) speechSynthesis.cancel();
   $("fb").hidden=true; $("selfCheck").hidden=true; heardTxt=""; $("live").textContent=""; WORDS.reset();
   setMic("listen"); $("micLabel").textContent="Starting the microphone…";
@@ -1853,7 +1877,7 @@ async function listen(){ if(!SRC||mode!=="idle"||mtBusy) return; const it=cur().
   if(tok!==LT.tok||mode!=="listen"){MIC.close(ms);return}
   LT.ms=ms; LT.t0=Date.now();
   WORDS.start(LANGS[it.lang].sr,
-    t=>{ if(tok!==LT.tok) return; heardTxt=t; LT.lastRes=Date.now(); if(!LT.started) LT.started=Date.now(); $("live").textContent=t; $("micLabel").textContent="Listening… tap when you're done"; },
+    t=>{ if(tok!==LT.tok) return; heardTxt=t; LT.lastRes=Date.now(); if(!LT.started) LT.started=Date.now(); $("live").textContent=it.lang==="ja"?"Speech detected…":t; $("micLabel").textContent="Listening… tap when you're done"; },
     k=>{ if(tok!==LT.tok||mode!=="listen") return; if(k==="ended") return finish();   // the service stopped for good (error, or too many restarts)
       if((k==="start"||k==="audio")&&!LT.started){ LT.started=Date.now(); $("micLabel").textContent="Listening… tap when you're done"; } });
   clearInterval(LT.loop); LT.loop=setInterval(()=>tick(tok),250); clearTimeout(LT.hard); LT.hard=setTimeout(()=>{ if(tok===LT.tok) finish(); },25000); }
@@ -1909,16 +1933,17 @@ function showResult(R,text,diag){ if(S&&S.mode==="meet") return meetResult(R,tex
   $("dHeard").textContent=text||"(nothing)"; $("dExp").textContent=R.exp||(it.ans?it.plain:it.plain);
   $("fbDetails").open=false; $("fbValid").hidden=R.st==="ok"||!text;
   $("fbSelf").hidden=R.st!=="nocatch"; $("dDiag").textContent=diag||""; $("dDiagRow").hidden=!diag;
+  if(it.jp)JP.feedback(R,text);
   fb.scrollIntoView({behavior:"smooth",block:"nearest"}); }
 $("fbRetry").onclick=()=>{ if(S&&S.mode==="meet") return meetAct($("fbRetry").dataset.act); listen(); };
-$("fbSelf").onclick=()=>{ if(S&&S.mode==="meet") return meetAct($("fbSelf").dataset.act); $("fb").hidden=true; $("pAns").hidden=false; $("aShow").textContent="Hide answer"; cur().peek=true; $("selfCheck").hidden=false; $("micLabel").textContent="Say it out loud, then mark it yourself"; };
+$("fbSelf").onclick=()=>{ if(S&&S.mode==="meet") return meetAct($("fbSelf").dataset.act); $("fb").hidden=true; $("pAns").hidden=false; $("aShow").textContent="Hide answer"; cur().peek=true; if(cur().it.jp){JP.coachState();JP.checkpoint()} $("selfCheck").hidden=false; $("micLabel").textContent="Say it out loud, then mark it yourself"; };
 $("fbNext").onclick=()=>{ if(S&&S.mode==="meet") return meetAct($("fbNext").dataset.act); if($("fbNext").dataset.act==="accept") return $("fbValid").onclick(); next(); };
 $("fbValid").onclick=()=>{ const it=cur().it; if(!lastR||!lastR.R.key) return; if(S.mode==="meet"){ toast(/＊/.test(lastR.R.key)?"Counted":"Saved: that answer will count from now on"); return meetAct("accept"); }
-  const wild=/＊/.test(lastR.R.key);   // a word the phone wrote that can't be read back: count it this time, don't save it
+  const wild=it.jp||/＊/.test(lastR.R.key);   // a word the phone wrote that can't be read back: count it this time, don't save it
   if(!it.gen){ if(!wild) (ST.extra[it.id]=ST.extra[it.id]||[]).push(lastR.R.key); }
   else { const k=JSON.stringify(GEN.ser(it.x.it)); ST.P.fr.gq=ST.P.fr.gq.filter(g=>!(JSON.stringify(g.o)===k&&g.t===it.x.t)); const sk=ST.P.fr.skill[it.x.t]; if(sk&&cur().missed) sk.miss=Math.max(0,sk.miss-1); }
   const e=cur(); e.graded=false; if(e.missed){ e.missed=false; S.miss=Math.max(0,S.miss-1); if(S.mode!=="jp"||!e.req)S.n--; S.q=S.q.filter((x,k)=>k<=S.i||x.it!==it); const r=recOf(it.lang,it.id); if(r){ r.miss=Math.max(0,r.miss-1); } }
-  showResult({st:"ok"},lastR.text); toast(it.gen||wild?"Counted":"Saved: that answer will count from now on"); };
+  showResult({st:"ok",manual:true},lastR.text); toast(it.gen||wild?"Counted":"Saved: that answer will count from now on"); };
 $("scYes").onclick=()=>{ if(S.mode==="meet"){ const e=cur(); e.heard=e.it.plain; return meetAdvance(e.it.plain); } grade("ok"); next(); };
 $("scNo").onclick=()=>{ if(S.mode==="meet"){ lastR={R:{st:"retry"}}; return meetReset(true); } grade("retry"); next(); };
 function next(){ stopAll(); if(S.i>=S.q.length-1) return finishSession(); S.i++; renderItem(); window.scrollTo({top:0,behavior:"smooth"}); }
@@ -2112,7 +2137,7 @@ function lesson(j){
  '<div class="study">'+play(v.w)+line(v.w)+' <b>'+v.en+'</b><small>'+v.type+' · '+v.rule+'</small></div>'+
  '<div class="study">'+play(v.lines.ta.ans)+line(v.lines.ta.ans)+'<small>'+v.lines.ta.en+'</small></div>'+
  (j===0?'<p class="note">お皿を割る (おさらをわる) means someone breaks a plate. お皿が割れる (おさらがわれる) means the plate breaks.</p>':'')+
- primary("write:"+j,"Write "+ch+" with your finger")+btn("speak:"+j,"Speak & read","Form changes, full sentences and a reply")+btn("quick:"+j,"Five-minute version","Four prompts · keep the habit")+btn("role:"+j,"Try a different conversation","Use with ChatGPT Voice")+
+ primary("write:"+j,"Write "+ch+" with your finger")+btn("learn:"+j,"Learn the forms","Listen and repeat · 7 worked examples")+btn("speak:"+j,"Speak & read","Try from memory · ask for help anytime")+btn("quick:"+j,"Five-minute version","Four prompts · keep the habit")+btn("role:"+j,"Try a different conversation","Use with ChatGPT Voice")+
  (progress()[ch]?btn("unmark:"+j,"Return to my daily list","Keep existing review scores"):btn("known:"+j,"I know this word","Skip it and keep it in my notebook")),"notebook")
 }
 function lessonRun(j,quick){
@@ -2144,6 +2169,7 @@ function dailyMenu(cmd,k,dest){
  const j=+k,p=progress();
  switch(cmd){
  case "lesson":return lesson(j);
+ case "learn":return studyForms(j);
  case "quick":case "speak":return lessonRun(j,cmd==="quick");
  case "role":return voicePrompt(j);
  case "copyrole":{const t=$("roleText");t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast("Copied for ChatGPT Voice"),()=>toast("Tap Copy on the selection"))}catch{toast("Tap Copy on the selection")}return}
@@ -2274,7 +2300,7 @@ function round(i){
 }
 function checkpoint(){
  if(S?.mode!=="jp")return;
- state().resume={ids:S.q.map(e=>[e.it.id,e.req,!!e.graded,!!e.missed]),i:S.i,n:S.n,ok:S.ok,miss:S.miss,title:S.topic,opts:S.opts,graded:cur().graded,missed:cur().missed,peek:cur().peek};
+ state().resume={ids:S.q.map(e=>[e.it.id,e.req,!!e.graded,!!e.missed]),i:S.i,n:S.n,ok:S.ok,miss:S.miss,title:S.topic,opts:S.opts,graded:cur().graded,missed:cur().missed,peek:cur().peek||cur().comparing};
  save();
 }
 function run(items,title,opts={},resume=null){
@@ -2332,7 +2358,7 @@ function detail(k,j){
  (k==="n"?"":cap("All forms")+Object.entries(x.f).map(([key,s])=>'<div class="study">'+play(s)+line(s)+'<small>'+forms[k][key]+'</small></div>').join("")),"vocab:"+k)
 }
 function go(dest){
- if(/^(lesson|quick|speak|role|copyrole|known|unmark|write|notebook|weak|weakrun)(:|$)/.test(dest)){const [c,m]=dest.split(":");return dailyMenu(c,m,dest)}
+ if(/^(lesson|learn|quick|speak|role|copyrole|known|unmark|write|notebook|weak|weakrun)(:|$)/.test(dest)){const [c,m]=dest.split(":");return dailyMenu(c,m,dest)}
  const [cmd,k,num]=dest.split(":"),i=+k,j=+num;
  const drill=(arr,title)=>run(select(arr),title,{repeat:dest});
  switch(cmd){
@@ -2371,6 +2397,142 @@ function events(e){
  if(f){const a=filters[t],idx=a.indexOf(f);if(idx<0)a.push(f);else a.splice(idx,1);b.setAttribute("aria-pressed",idx<0)}
 }
 $("jpSheet").onclick=events;$("jpHome").onclick=events;
+// Shared grammar notes for the lesson, speaking prompts and feedback.
+const labels={te:"て form · link actions",ta:"Plain past",neg:"Plain negative",pastneg:"Plain past negative",pol:"Polite non-past",pastpol:"Polite past",negpol:"Polite negative",nppl:"Polite past negative",tara:"たら · if / when",ba:"ば · if",without:"ないで · without doing",base:"Dictionary form"};
+const recipes=new Map();
+for(const v of [...words.v,...moreDaily,...words.a,...words.n]){
+ for(const [k,it] of Object.entries(v.items))recipes.set(it,{v,k});
+ for(const [k,it] of Object.entries(v.lines||{}))recipes.set(it,{v,k,sentence:true});
+}
+const onPlate=[
+ "In casual speech, ていない often becomes てない. For “didn’t break it yesterday”, you can also say きのうは わらなかった.",
+ "For an accident, てしまった becomes ちゃった in casual speech. Use が after 僕 (ぼく) to stress who did it.",
+ "割れる (われる) means something breaks. 割れている describes its state. Use いました for the past.",
+ "誰も (だれも) with a negative means nobody. けがをしていません means “isn’t hurt”."
+];
+function buildForm(v,k){
+ const a=kana(v.w),f=v.f,to=key=>kana(f[key]),end=a.slice(-1);
+ if(k==="base")return v.type+" · "+v.en;
+ if(v.k==="a"){
+  const i=v.type==="い adjective",p={noun:i?"Keep the adjective as it is before a noun.":"Add な before a noun.",plain:i?"Use the adjective as it is.":"End the statement with だ.",pol:"Add です.",pastpol:i?"Make the past form, then add です.":"End with でした.",negpol:"Add です to the negative.",nppl:"Add です to the past negative.",pastneg:"Change ない to なかった.",te:i?"Change the final い to くて.":"Add で to link descriptions.",neg:i?"Change the final い to くない.":"Add じゃない.",ta:i?"Change the final い to かった.":"Add だった."};
+  return (i&&a.endsWith("いい")&&!a.endsWith("かわいい")&&!["noun","plain","pol"].includes(k)?"Use よい in place of いい. ":"")+p[k]+" "+a+" → "+to(k)
+ }
+ const stem=to("pol").slice(0,-2),negative=to("neg"),ta=to("ta");
+ const change=s=>v.type==="Ichidan"?"Drop る":v.type==="Godan"?"Change "+end+" to "+s.slice(-1):a==="くる"?"Use "+s:"Change する to し";
+ if(k==="neg")return (a==="ある"?"The negative of ある is irregular.":change(negative.slice(0,-2))+" and add ない.")+" "+a+" → "+negative;
+ if(k==="pastneg")return "Change the final い of the negative to かった. "+a+" → "+negative+" → "+to(k);
+ if(k==="without")return "Add で to the negative. "+negative+" → "+to(k);
+ if(k==="tara")return "Add ら to the plain past. "+ta+" → "+to(k);
+ if(k==="ba")return (a==="くる"?"Use くれば.":a.endsWith("する")?"Change する to すれば.":v.type==="Ichidan"?"Replace る with れば.":"Change "+end+" to "+to(k).slice(-2,-1)+" and add ば.")+" "+a+" → "+to(k);
+ if(k==="te"||k==="ta"){
+  const note=v.type==="Ichidan"?"Drop る and add "+(k==="te"?"て":"た")+".":a==="いく"?"行く (いく) is an exception.":a==="くる"?"Start with き.":a.endsWith("する")?"Replace する with "+to(k).slice(-2)+".":"Replace the final "+end+" with "+to(k).slice(a.length-1)+".";
+  return note+" "+a+" → "+to(k)
+ }
+ return change(stem)+" and add "+to(k).slice(stem.length)+". "+a+" → "+to(k)
+}
+function explain(it){
+ const r=recipes.get(it);
+ if(r)return buildForm(r.v,r.k);
+ if(incident.includes(it))return onPlate[incident.indexOf(it)];
+ if(it===course[0].v.turn)return "Use the て form + しまいました to explain an accident politely. わって → わってしまいました.";
+ return it.why||it.hint||it.en
+}
+function studyForms(j){
+ const {v}=course[j],keys=["te","ta","neg","pastneg","nppl","pastpol","tara"];
+ const notes=keys.map(k=>{
+  const it=v.items[k]||v.lines[k];
+  rec("ja",it.id).shown=true;
+  return '<div class="study">'+play(v.f[k])+'<small>'+labels[k]+'</small>'+line(v.f[k])+'<small>'+esc(buildForm(v,k))+'</small></div>'
+ }).join("");
+ save();
+ panel("Day "+(j+1)+" · Learn the forms",'<p class="note">Listen and repeat each form of '+line(v.w)+' ('+esc(v.en)+'). Then try them with the answers hidden.</p>'+notes+primary("speak:"+j,"Try from memory"),"lesson:"+j)
+}
+function coachState(){
+ const e=cur(),it=e.it,r=recipes.get(it),seen=info(it),model=r?.sentence&&info(r.v.items[r.k]||it);
+ const history=seen?.shown?(r&&!r.sentence&&r.k!=="base"?"Form shown before":"Example shown before"):seen?.seen?"Practised before":model?.shown?"Form shown before":model?.seen?"Form practised":r?.sentence?"New sentence":r&&r.k!=="base"?"New form":"New prompt";
+ const answer=!$("pAns").hidden,help=e.peek,review=e.req||e.graded;
+ $("studyStage").textContent=answer?"Study":help?"With help":review?"From memory":it.id.startsWith("ja.jp.read.")?"Read":"From memory";
+ $("studyPast").textContent=help?(e.req>=2?"Practice only":"Returns for a memory check"):review?"Retry · seen this round":history;
+ $("aShow").textContent=answer?"Hide & try":"Teach me";
+ $("aHint").textContent=$("pHint").hidden?"Hint":"Hide hint";
+ $("manualjp").hidden=answer||!$("fb").hidden;
+ if(SRC&&mode==="idle")$("micLabel").textContent=answer?"Tap to repeat the example":help?"Tap to practise with help":"Tap to speak";
+}
+function coachCard(it){
+ const r=recipes.get(it),readTask=it.id.startsWith("ja.jp.read."),plate=incident.indexOf(it);
+ let instruction=readTask?"Read the Japanese aloud":it.them?"Reply in Japanese":"Say the whole sentence",target=it.ctx;
+ if(r){
+  const {v,k,sentence}=r;
+  if(!sentence){
+   const part=v.k==="a"?"adjective":v.k==="n"?"noun":"verb";
+   instruction=k==="base"?"Say the "+part+(part==="verb"?" in dictionary form":""):"Say just the "+part;
+   target=k==="base"?"":v.type+" · "+v.en;
+   if(k!=="base")$("pText").textContent=v.k==="a"?forms.a[k]:labels[k];
+  }else target=(k==="base"?"Plain non-past":labels[k])+" · "+(it.ctx.startsWith("Polite")?"polite speech":"casual speech");
+  if(sentence)target=target.replace(/^Polite (.+) · polite speech$/,"Polite $1").replace(/^Plain (.+) · casual speech$/,"Casual $1");
+  if(!sentence&&v===course[0].v&&k!=="base"){
+   const cues={ta:"Broke",neg:"Won’t break",pastneg:"Didn’t break",nppl:"Didn’t break",pastpol:"Broke",pol:"Will break",negpol:"Won’t break",tara:"If I break it",without:"Without breaking it"};
+   if(cues[k]){$("pText").textContent=cues[k];target=labels[k]+" · "+v.type}
+  }
+  if(sentence||k!=="base")$("pHint").textContent=(sentence?it.hint+" · ":"")+buildForm(v,k).split(". ")[0]+".";
+ }else if(readTask)target="No furigana · say every word";
+ else if(plate>=0)target=["Casual · deny it in the past","Casual · accidental action","Polite · past state","Polite · nobody + negative"][plate];
+ else if(it===course[0].v.turn)target="Ryokan staff · polite past · accident";
+ $("pCtx").textContent=instruction;
+ $("pCtx").hidden=false;
+ $("pRefs").hidden=!target;$("pRefs").textContent=target||"";
+ $("pGuide").textContent=explain(it);$("pGuide").hidden=false;
+ $("pAnsHear").textContent="▷ Listen";
+ coachState()
+}
+function revealHelp(hint){
+ if(mode!=="idle"||!$("fb").hidden)return;
+ const e=cur(),box=hint?$("pHint"):$("pAns"),open=box.hidden;
+ box.hidden=!open;
+ if(!open&&e.comparing){e.peek=true;e.comparing=false}
+ if(open){
+  e.peek=true;
+  if(!hint){rec("ja",e.it.id).shown=true;$("pHint").hidden=true}
+ }
+ $("selfCheck").hidden=$("pAns").hidden||!!SRC;
+ if(!open)$("manualjp").hidden=false;
+ coachState();checkpoint()
+}
+function retrySpeech(){
+ const e=cur();
+ if(!$("pAns").hidden||!$("pHint").hidden){
+  if(!e.graded)e.peek=true;
+  $("pAns").hidden=true;$("pHint").hidden=true;
+ }
+ $("fb").hidden=true;$("pCard").dataset.result="";
+ coachState();checkpoint();window.scrollTo(0,0)
+}
+function feedback(R,text){
+ const e=cur(),it=e.it,ok=R.st==="ok";
+ if(R.st==="nocatch")return;
+ rec("ja",it.id).shown=true;save();
+ $("studyStage").textContent=ok?"Answer":"Compare";
+ $("studyPast").textContent=e.peek?"With help":e.req||e.missed?"Practice":"";
+ $("pCard").dataset.result="yes";
+ $("fbValid").textContent="Count this once";
+ if(ok){
+  $("fbTitle").textContent=e.peek?"Correct with help":e.missed||e.req?"Correct on review":it.id.startsWith("ja.jp.read.")?"Read correctly":"Correct from memory";
+  const same=jaClean(it.plain)===jaClean(text);
+  const matched=!same&&R.key===read(it.ans)&&KANJI.test(text);
+  $("fbMsg").textContent=(matched?"Reading matched · "+R.key:(R.manual?"You confirmed this answer.":""))+((e.peek||e.missed)&&e.req<2?" This comes back later.":"");
+  $("fbMsg").hidden=!$("fbMsg").textContent;
+ }else if(R.st==="unsure"){
+  $("fbTitle").textContent="Did you say this?";
+  $("fbMsg").textContent=R.msg;
+  $("fbMsg").hidden=false;
+  $("fbNext").textContent="Yes, count it";
+ }else if(R.key&&R.exp&&!R.key.includes("＊")&&R.key.length<=16&&R.exp.length<=16){
+  $("fbMsg").textContent="Phone reading · "+R.key+"\nTarget · "+R.exp;
+ }
+ $("dExp").textContent=read(it.ans);
+ $("pHint").hidden=true;
+}
+
 function decorate(it){
  const jp=it.lang==="ja",hide=jp&&S.mode!=="meet"&&it.them&&ST.jpListen!==false&&ST.readThem&&"speechSynthesis"in window;
  $("jhear").hidden=!hide;$("pThemText").hidden=!!hide;$("pThemEn").hidden=!!(jp&&it.them);
@@ -2382,12 +2544,18 @@ function decorate(it){
  $("jhead").innerHTML=it.head?line(it.head):"";
  if(it.why){$("pGuide").textContent=it.why;$("pGuide").hidden=false}
  $("manualjp").hidden=!jp;$("manualjp").textContent="I spoke · compare";
+ const active=S.mode==="jp"&&it.jp;
+ $("studyLine").hidden=!active;$("pCard").dataset.coach=active?"on":"";$("pCard").dataset.result="";
+ $("aHint").textContent="Hint";$("fbValid").textContent="My answer was valid";
+ if(active){coachCard(it);window.scrollTo(0,0)}
  if(S.mode==="jp")checkpoint()
 }
 $("manualjp").onclick=()=>{if(mode!=="idle")return;
- const e=cur();$("pAns").hidden=false;$("aShow").textContent="Hide answer";$("selfCheck").hidden=false;$("manualjp").hidden=true;$("fb").hidden=true;
+ const e=cur();$("pAns").hidden=false;$("aShow").textContent="Hide answer";
+ if(e.it.jp){rec("ja",e.it.id).shown=true;$("studyStage").textContent="Compare";$("aShow").textContent="Hide & try";$("studyPast").textContent="Check your answer";e.comparing=true;checkpoint()}
+ $("selfCheck").hidden=false;$("manualjp").hidden=true;$("fb").hidden=true;
  $("selfCheck").scrollIntoView({block:"nearest"})};
-return {course,checkStroke,words,scenes,bank,home,go,checkpoint,finishRound,decorate,read,forms,round,run}
+return {revealHelp,retrySpeech,feedback,coachState,course,checkStroke,words,scenes,bank,home,go,checkpoint,finishRound,decorate,read,forms,round,run}
 })();
 
 function exportProgress(){
