@@ -220,9 +220,9 @@ summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
 #pCard[data-coach="on"] #pGuide{line-height:1.55;color:var(--ink);font-size:15px}
 #pCard[data-coach="on"] #pAnsText{font-size:24px;line-height:1.75}
 #pCard[data-coach="on"] .ghostbtn{min-height:44px}
-#pCard[data-coach="on"] + .micarea{padding:21px 0 10px}
-#pCard[data-coach="on"] + .micarea .live:empty{display:none}
-#pCard[data-coach="on"][data-result="yes"] .pactions,#pCard[data-coach="on"][data-result="yes"] + .micarea{display:none}
+#pCard[data-coach="on"] ~ .micarea{padding:21px 0 10px}
+#pCard[data-coach="on"] ~ .micarea .live:empty{display:none}
+#pCard[data-coach="on"][data-result="yes"] .pactions,#pCard[data-coach="on"][data-result="yes"] ~ .micarea{display:none}
 #pCard[data-coach="on"] ~ #fb{margin-top:14px}
 #fbMsg{white-space:pre-line;line-height:1.5}
 
@@ -313,6 +313,39 @@ body[data-silent="1"] .micarea{display:none}
 .how{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin-left:auto}
 .how button{border:0;background:none;border-radius:999px;padding:9px 12px;font-size:14px;font-weight:700;color:var(--muted);min-height:38px}.how button[aria-pressed="true"]{background:var(--card);color:var(--ink)}
 .silBtns.w{display:block}.silBtns.w>.primary,.silBtns.w>.sp2{margin-bottom:12px}.silBtns.w>.primary{width:100%;padding:20px}.silBtns .how{margin-left:auto}
+/* One-word lessons and compact phrase practice */
+body[data-silent="1"] :is(#pThemHear,#pAnsHear,.listenjp,[data-play],[data-hear],[data-hearall],[data-tb="hear"],.setting:has(#sTest)){display:none!important}
+.oneHero,.thero{background:linear-gradient(119deg,#123f40,#15615b);border-radius:20px}
+.oneAct{display:flex;align-items:center;gap:8px;clear:both;flex-wrap:wrap}
+.oneAct .primary{flex:auto;min-height:49px}.oneAct .alljp{margin:0;padding:12px 6px}
+.oneHero .kchar{padding:0 4px;color:#ffcca1}.oneHead{font-size:25px;line-height:1.55;font-weight:700}.oneHead b{font-size:16px}
+.oneRule{font-size:14px;line-height:1.4;color:var(--muted);margin:6px 0 12px}
+.oneGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.oneGrid>div{padding:9px 11px;background:var(--soft);border-radius:12px}
+.oneGrid small,.oneLine small{display:block;font:600 13px/1.35 var(--body);color:var(--muted);margin-bottom:5px}
+.oneGrid span,.oneLine span{font-size:clamp(17px,4.5vw,21px);font-weight:600;line-height:1.75}
+.oneLine{border-top:1px solid var(--line);padding:10px 0}.oneAnswer summary{cursor:pointer;color:var(--accent);padding:14px}
+.oneAnswer span{font-size:19px;line-height:1.8}
+#silArea .tile{min-height:44px;align-items:center;padding:9px 11px;font-size:17px;max-width:100%;text-align:left}
+#silArea .choice{min-height:51px;padding:10px 14px;margin-bottom:8px}
+#silArea .silBtns{flex-wrap:wrap}#silArea .silBtns .primary{min-width:98px}
+#silArea .how button{min-height:42px}#silArea #silLine{min-height:48px;margin-bottom:12px}
+#silArea #silLine .tile{background:var(--soft)}
+.modeSw button[aria-pressed="true"]{background:#124f4e;color:white}
+#vTell .oneCue{font-size:15px;font-weight:500;text-align:left;line-height:1.55;margin:14px 0}
+#vTell .oneCue summary{cursor:pointer;font-weight:700;padding:9px 0}
+#vTell .oneCue p{margin:7px 0}
+#vTell .onePrompt{padding:14px;border-radius:14px;line-height:1.5;font-size:15px;background:var(--soft)}
+#silHome .trow{background:var(--card);margin-bottom:9px;padding:12px 15px}
+#vPractice #pSil{min-height:40px}
+body[data-silent="1"] #pCard:has(~ #fb:not([hidden])) .pactions{display:none}
+body[data-silent="1"] #pCard{padding:15px}
+body[data-silent="1"] #silArea{padding:11px 0 0}
+body[data-silent="1"] #studyLine{margin-bottom:8px}
+body[data-silent="1"] #pText{font-size:clamp(20px,5.6vw,26px)}
+body[data-silent="1"] #pCard #jhead{font-size:25px}
+body[data-silent="1"] .silBtns{margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -1376,7 +1409,7 @@ function startSession(L,mode,topic,boost){
   ST.P[L].last={mode,topic}; save();
   S={L,mode,topic,conv,q:q.map(it=>({it,req:0})),i:0,n:0,ok:0,miss:0,missed:[]};
   show("practice"); renderItem(); }
-function topicName(L,mode,topic){ if(mode==="jp")return topic; if(mode==="round") return TELL.name(topic); if(mode==="meet") return "Meet someone new"; if(mode==="conv"){ const c=CONVS[L].find(c=>c.id===topic); return c?c.name:"Conversation"; }
+function topicName(L,mode,topic){ if(mode==="jp")return topic; if(mode==="round"||mode==="flip") return TELL.name(topic); if(mode==="meet") return "Meet someone new"; if(mode==="conv"){ const c=CONVS[L].find(c=>c.id===topic); return c?c.name:"Conversation"; }
   if(!topic||topic==="mix") return "Mix"; const t=TOPICS[L].find(t=>t.id===topic); return t?t.name:topic; }
 function cont(){ const L=ST.lang, last=ST.P[L].last;
   if(last) startSession(L,last.mode,last.topic,true);
@@ -1390,9 +1423,9 @@ function grade(st){ const e=S.q[S.i], it=e.it, L=it.lang; if(e.graded&&(st!=="ok
   else { const r=rec(L,it.id), before={b:r.b,ok:r.ok,sil:r.sil}; r.seen++;
     if(st==="ok"){ r.ok++; if(first&&!e.peek&&!e.missed&&!(S.mode==="jp"&&e.req)){ r.b=Math.min(5,r.b+1); } else r.b=Math.max(1,Math.min(r.b,1)); SIL.credit(r,e,st,before); r.due=Date.now()+(it.jp?[0,1,3,7,14,30][r.b]*86400000:IV[r.b]); }
     else { r.miss++; r.b=0; r.due=Date.now(); } }
-  if(first){ if(S.mode!=="jp"||!e.req)S.n++; if(st==="ok"){if(S.mode!=="jp"||(!e.peek&&!e.req)) S.ok++;} else S.miss++; }
+  if(first){ if(S.mode!=="jp"||!e.req)S.n++; if(st==="ok"){if(!e.peek&&(S.mode!=="jp"||!e.req)) S.ok++;} else S.miss++; }
   if((st==="retry"||S.mode==="jp"&&e.peek)&&first){ e.missed=true;
-    if(e.req<2){ const copy={it,req:e.req+1}; const pos=Math.min(S.q.length,S.i+(S.mode==="conv"||S.mode==="round"||S.opts?.scene!=null?99:4)); S.q.splice(pos,0,copy); } }
+    if(e.req<(S.opts?.focus?1:2)){ const copy={it,req:e.req+1}; const pos=Math.min(S.q.length,S.i+(S.mode==="conv"||S.mode==="round"||S.mode==="flip"||S.opts?.scene!=null?99:4)); S.q.splice(pos,0,copy); } }
   if(S.mode==="conv"&&st==="ok"&&S.i===S.q.length-1){ ST.P[L].convDone[S.conv.id]=Date.now(); }
   save(); JP.checkpoint(); }
 
@@ -1878,7 +1911,7 @@ function pickVoices(){ if(!("speechSynthesis" in window)) return; const all=spee
     const sc=v=>(want.test(v.lang)?10:0)+(/premium|enhanced|amélie|amelie|thomas|kyoko|otoya|damayanti/i.test(v.name)?5:0)-(/compact|eloquence/i.test(v.name)?4:0);
     VOICES[L]=vs.sort((a,b)=>sc(b)-sc(a))[0]; } }
 if("speechSynthesis" in window){ pickVoices(); speechSynthesis.onvoiceschanged=pickVoices; }
-function say(text,L){ if(!("speechSynthesis" in window)) return toast("No voice on this device");
+function say(text,L){ if(ST.silent)return; if(!("speechSynthesis" in window)) return toast("No voice on this device");
   speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(String(text).replace(/\[[^\]]*\]/g,"")); u.lang=LANGS[L].sr; if(VOICES[L]) u.voice=VOICES[L]; u.rate=ST.rate; speechSynthesis.speak(u); }
 const ruby=s=>esc(s).replace(/([㐀-䶿一-鿿々豈-﫿]+)\[([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
 
@@ -1936,6 +1969,8 @@ function renderItem(){ const e=cur(), it=e.it, L=it.lang;
   if(MT){ $("pGuide").innerHTML=it.alts&&it.alts.length?"Also fine: "+it.alts.map(ruby).join(" · "):""; $("pGuide").hidden=!(it.alts&&it.alts.length); }
   else { $("pGuide").textContent=it.guide?"Luc's link: "+it.guide.replace(/\[(.+?)\]/g,"$1"):""; $("pGuide").hidden=!it.guide; }
   $("aSkip").textContent=MT?"Start over":"Skip";
+  $("aSkip").hidden=!!S.opts?.focus;
+  if(S.opts?.focus)$("pProg").textContent=e.req?"Review · "+S.q.slice(S.i).length+" left":(S.q.slice(0,S.i).filter(x=>!x.req).length+1)+" / 6";
   $("fb").hidden=true; $("live").textContent=""; setMic("idle");
   $("micLabel").textContent=SRC?`Tap and say it in ${LANGS[L].en}`:"Speech recognition isn't available in this browser. Use Safari on iPhone.";
   $("selfCheck").hidden=true; JP.decorate(it); SIL.render(it); }
@@ -1943,18 +1978,18 @@ function setMic(m){ mode=m; const b=$("mic"); b.classList.toggle("on",m==="liste
   b.setAttribute("aria-label",m==="listen"?"Stop listening":"Start speaking");
   if(m==="listen") $("micLabel").textContent="Listening… tap when you're done";
   else if(m==="idle"&&S&&S.q[S.i]) $("micLabel").textContent=SRC?`Tap and say it in ${LANGS[S.q[S.i].it.lang].en}`:"Speech recognition isn't available in this browser. Use Safari on iPhone."; }
-$("aHint").onclick=()=>{ if(cur().it.jp)return JP.revealHelp(true); if(S.mode==="jp"){cur().peek=true;JP.checkpoint()} $("pHint").hidden=!$("pHint").hidden; };
+$("aHint").onclick=()=>{ if(cur().it.jp)return JP.revealHelp(true); if(!cur().graded){cur().peek=true;JP.checkpoint();} $("pHint").hidden=!$("pHint").hidden; };
 $("aShow").onclick=()=>{ if(cur().it.jp)return JP.revealHelp(false); const e=cur(); const open=$("pAns").hidden; $("pAns").hidden=!open; $("aShow").textContent=open?"Hide answer":"Show answer"; if(open){ e.peek=true; e.helped=true; JP.checkpoint(); if(!SRC||S.L==="ja") $("selfCheck").hidden=false; } };
 $("pAnsHear").onclick=()=>{ const it=cur().it; say(it.ans||it.plain,it.lang); };
 $("pThemHear").onclick=()=>{ const it=cur().it; say(it.them,it.lang); };
-$("aSkip").onclick=()=>{ if(S.mode==="meet"){ stopAll(); return meetBegin(true); } next(); };
-$("pBack").onclick=()=>{ stopAll(); S&&S.mode==="round"?TELL.open(S.topic):show("home"); };
+$("aSkip").onclick=()=>{ if(S.opts?.focus)return; if(S.mode==="meet"){ stopAll(); return meetBegin(true); } next(); };
+$("pBack").onclick=()=>{ stopAll(); S&&["round","flip"].includes(S.mode)?TELL.open(S.topic):show("home"); };
 $("mic").onclick=()=>{ if(mode==="listen") finish(); else if(mode==="idle") listen(); };
 
 const LT={tok:0,t0:0,started:0,lastRes:0,lastVoice:0,voiceEver:false,ms:null,loop:null,hard:null};
 function micLevel(rms){ const now=Date.now(); if(rms>VOICE){ LT.lastVoice=now; LT.voiceEver=true; }
   const w=$("micWrap"); if(w){ w.classList.add("lv"); $("micLvl").style.transform=`scale(${(1+Math.min(1,rms*14)*0.45).toFixed(3)})`; } }
-async function listen(){ if(!SRC||mode!=="idle"||mtBusy) return; if(cur().comparing){cur().peek=true;cur().comparing=false;JP.checkpoint()} const it=cur().it, tok=++LT.tok;
+async function listen(){ if(ST.silent)return; if(!SRC||mode!=="idle"||mtBusy) return; if(cur().comparing){cur().peek=true;cur().comparing=false;JP.checkpoint()} const it=cur().it, tok=++LT.tok;
   if(it.jp&&!$("fb").hidden)JP.retrySpeech();
   if("speechSynthesis" in window) speechSynthesis.cancel();
   $("fb").hidden=true; $("selfCheck").hidden=true; heardTxt=""; $("live").textContent=""; WORDS.reset();
@@ -2018,30 +2053,35 @@ function showResult(R,text,diag){ if(S&&S.mode==="meet") return meetResult(R,tex
   $("fbMsg").textContent=R.st==="ok"?(cur().missed?"Good, that one comes back later.":""):R.msg; $("fbMsg").hidden=!$("fbMsg").textContent;
   $("fbRetry").className=R.st==="ok"?"secondary":"primary"; $("fbNext").className=R.st==="ok"?"primary":"secondary";
   $("fbNext").textContent=S.i>=S.q.length-1?"Finish":"Next"; $("fbNext").dataset.act="";
+  if(S.opts?.focus&&R.st==="nocatch")$("fbNext").hidden=true;
   if(U){ $("fbMsg").innerHTML=esc(R.msg)+`<span class="fbmodel">${it.lang==="ja"?ruby(it.ans||it.plain):esc(it.plain)}</span><span class="heard">Heard: ${esc(text)}</span>`; $("fbMsg").hidden=false;
     $("fbNext").textContent="Mine was right"; $("fbNext").dataset.act="accept"; $("fbNext").className="primary"; $("fbRetry").className="secondary"; }   // can't confirm: you decide
   $("dHeard").textContent=text||"(nothing)"; $("dExp").textContent=R.exp||(it.ans?it.plain:it.plain);
-  $("fbDetails").open=false; $("fbValid").hidden=R.st==="ok"||!text;
+  if(ST.silent)$("fbValid").textContent="Count this once";$("fbDetails").open=false; $("fbValid").hidden=R.st==="ok"||!text;
   $("fbSelf").hidden=R.st!=="nocatch"; $("dDiag").textContent=diag||""; $("dDiagRow").hidden=!diag;
   if(it.jp)JP.feedback(R,text);
+  if(it.lang==="fr"&&it.tiles&&R.st!=="nocatch"){
+    $("pAns").hidden=false;$("aShow").textContent="Hide answer";$("pHint").hidden=true;
+    if(R.st==="retry"){$("fbMsg").textContent=(ST.silent?"Your answer · ":"Heard · ")+text;$("fbMsg").hidden=false;}
+  }
   fb.scrollIntoView({behavior:"smooth",block:"nearest"}); }
 $("fbRetry").onclick=()=>{ if(S&&S.mode==="meet") return meetAct($("fbRetry").dataset.act); if(SIL.on()) return SIL.retry(); listen(); };
 $("fbSelf").onclick=()=>{ if(S&&S.mode==="meet") return meetAct($("fbSelf").dataset.act); $("fb").hidden=true; $("pAns").hidden=false; $("aShow").textContent="Hide answer"; cur().peek=true; if(cur().it.jp){JP.coachState();JP.checkpoint()} $("selfCheck").hidden=false; $("micLabel").textContent="Say it out loud, then mark it yourself"; };
 $("fbNext").onclick=()=>{ if(S&&S.mode==="meet") return meetAct($("fbNext").dataset.act); if($("fbNext").dataset.act==="accept") return $("fbValid").onclick(); next(); };
-$("fbValid").onclick=()=>{ const it=cur().it; if(!lastR||!lastR.R.key) return; if(S.mode==="meet"){ toast(/＊/.test(lastR.R.key)?"Counted":"Saved: that answer will count from now on"); return meetAct("accept"); }
-  const wild=it.jp||/＊/.test(lastR.R.key);   // a word the phone wrote that can't be read back: count it this time, don't save it
+$("fbValid").onclick=()=>{ const it=cur().it; if(!lastR||(!lastR.R.key&&!(it.jp&&lastR.R.st==="unsure"))) return; if(S.mode==="meet"){ toast(/＊/.test(lastR.R.key)?"Counted":"Saved: that answer will count from now on"); return meetAct("accept"); }
+  const wild=it.jp||ST.silent||/＊/.test(lastR.R.key);   // a word the phone wrote that can't be read back: count it this time, don't save it
   if(!it.gen){ if(!wild) (ST.extra[it.id]=ST.extra[it.id]||[]).push(lastR.R.key); }
   else { const k=JSON.stringify(GEN.ser(it.x.it)); ST.P.fr.gq=ST.P.fr.gq.filter(g=>!(JSON.stringify(g.o)===k&&g.t===it.x.t)); const sk=ST.P.fr.skill[it.x.t]; if(sk&&cur().missed) sk.miss=Math.max(0,sk.miss-1); }
   const e=cur(); e.graded=false; if(e.missed){ e.missed=false; S.miss=Math.max(0,S.miss-1); if(S.mode!=="jp"||!e.req)S.n--; S.q=S.q.filter((x,k)=>k<=S.i||x.it!==it); const r=recOf(it.lang,it.id); if(r){ r.miss=Math.max(0,r.miss-1); } }
   showResult({st:"ok",manual:true},lastR.text); toast(it.gen||wild?"Counted":"Saved: that answer will count from now on"); };
 $("scYes").onclick=()=>{ if(S.mode==="meet"){ const e=cur(); e.heard=e.it.plain; return meetAdvance(e.it.plain); } grade("ok"); next(); };
 $("scNo").onclick=()=>{ if(S.mode==="meet"){ lastR={R:{st:"retry"}}; return meetReset(true); } grade("retry"); next(); };
-function next(){ stopAll(); if(S.i>=S.q.length-1) return finishSession(); S.i++; renderItem(); window.scrollTo({top:0,behavior:"smooth"}); }
-function finishSession(){ if(S.mode==="jp")return JP.finishRound(); if(S.mode==="round") return TELL.finish(); save(); show("done");
+function next(){ if(S.opts?.focus&&!cur().graded)return; stopAll(); if(S.i>=S.q.length-1) return finishSession(); S.i++; renderItem(); window.scrollTo({top:0,behavior:"smooth"}); }
+function finishSession(){ if(S.mode==="jp")return JP.finishRound(); if(S.mode==="round"||S.mode==="flip") return TELL.finish(); save(); show("done");
   const L=S.L; $("dTitle").textContent=S.mode==="conv"?"Conversation done":"Session done";
   $("dSum").innerHTML=`<b>${S.ok}</b> right first time out of <b>${S.n}</b>${S.miss?` · <b>${S.miss}</b> to review later`:""}`;
   $("dAgain").textContent=S.mode==="conv"?"Next conversation":"Keep going"; }
-$("dAgain").onclick=()=>{if(S.mode==="jp")return JP.go(S.after); if(S.mode==="round") return TELL.go(); if(S.mode==="meet") return startSession("ja","meet"); if(S.mode==="conv"){ const L=S.L, cs=CONVS[L], k=cs.findIndex(c=>c.id===S.conv.id); startSession(L,"conv",cs[(k+1)%cs.length].id); } else startSession(S.L,"drill",S.topic); };
+$("dAgain").onclick=()=>{if(S.mode==="jp")return JP.go(S.after); if(S.mode==="flip"||(S.mode==="round"&&S.unfinished))return TELL.open(S.topic); if(S.mode==="round") return TELL.go(); if(S.mode==="meet") return startSession("ja","meet"); if(S.mode==="conv"){ const L=S.L, cs=CONVS[L], k=cs.findIndex(c=>c.id===S.conv.id); startSession(L,"conv",cs[(k+1)%cs.length].id); } else startSession(S.L,"drill",S.topic); };
 $("dHome").onclick=()=>show("home");
 
 /* ================= Settings ================= */
@@ -2060,7 +2100,7 @@ function renderSettings(){ const L=ST.lang; const seg=(k,opts)=>`<div class="seg
    <p class="note">Progress is saved in this browser (the iPhone and the Mac keep separate progress). If dictation fails from the Home Screen, try Safari directly. You can also speak, compare and mark your own answer.${IS_HOME?" <b>You've opened it from a Home Screen icon.</b>":""}</p>`; }
 $("btnSet").onclick=()=>{ if(mode==="listen") stopAll(); renderSettings(); $("setSheet").hidden=false; };
 let mtBusy=false;
-async function micTest(){ if(mtBusy) return; if(!SRC){ MT="This browser has no speech recognition. On iPhone, use Safari."; renderSettings(); return; }
+async function micTest(){ if(ST.silent)return; if(mtBusy) return; if(!SRC){ MT="This browser has no speech recognition. On iPhone, use Safari."; renderSettings(); return; }
   mtBusy=true; if(mode==="listen") stopAll(); if("speechSynthesis" in window) speechSynthesis.cancel();
   const L=ST.lang, set=h=>{ MT=h; const el=$("mtRes"); if(el) el.innerHTML=h; };
   set("Starting the microphone…"); const m0=$("mtMeter"); if(m0) m0.hidden=false;
@@ -2212,14 +2252,50 @@ const progress=()=>state().journey??={};
 const todayKey=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const nextLesson=()=>{let n=course.findIndex(x=>!progress()[x.ch]);return n<0?0:n};
 function dailyHero(saved){
- const p=progress(),count=course.filter(x=>p[x.ch]).length,today=todayKey(),days=Math.max(0,Date.UTC(2027,2,15)/86400000-today),todayDone=course.some(x=>p[x.ch]?.date===today&&p[x.ch]?.kind!=="known");
- const j=saved?.opts?.lesson??nextLesson(),{v,ch,setting}=course[j],ongoing=saved?.opts?.lesson!=null;
- return `<div class="jhero"><div class="jmeta"><span>JAPANESE · DAY ${j+1}</span><span>${count} / 90 covered</span></div>
- <div class="kbar"><i style="width:${100*count/90}%"></i></div><div class="kchar" lang="ja">${ch}</div>
- <div class="jlesson">${todayDone?"Practised today ✓":days?days+" days to 15 March":"Japan practice"} · ${setting}</div><h1>${line(v.w)}</h1><p>${v.en}</p>
- <button class="primary" data-go="${ongoing?"resume":"lesson:"+j}">${ongoing?"Resume":todayDone?"Next lesson":"Start today"} →</button>
- <button class="alljp" data-go="quick:${j}">5 min</button></div>
- <div class="dailyNav"><button data-go="notebook">漢字　Notebook</button><button data-go="weak">Weak points</button><button data-go="path">50 sessions</button></div>`
+ const p=progress(),count=course.filter(x=>p[x.ch]).length,today=todayKey(),z=state().focusResume;
+ const j=z?.opts.lesson??nextLesson(),{v,ch,setting}=course[j],done=course.slice().reverse().find(x=>p[x.ch]?.date===today&&p[x.ch].kind!=="known"),all=count===course.length;
+ const due=course.filter(x=>p[x.ch]?.next<=today);
+ return '<div class="jhero oneHero"><div class="jmeta"><span>'+(done?"TODAY ✓":"ONE WORD")+'</span><span>'+count+' / 90 covered</span></div>'+
+ '<div class="kbar"><i style="width:'+100*count/90+'%"></i></div><div class="kchar" lang="ja">'+ch+'</div>'+
+ '<div class="jlesson">'+esc(setting)+'</div><h1>'+line(v.w)+'</h1><p>'+esc(v.en)+'</p>'+
+ '<div class="oneAct"><button class="primary" data-go="'+(z?"refocus":"focus:"+j)+'">'+(z?"Resume · "+(z.i+1)+" / "+z.ids.length:all?"Revisit word":done?"One more word":"Start 6 prompts")+' →</button>'+
+ '<button class="alljp" data-go="lesson:'+j+'">Full lesson</button></div></div>'+
+ (done?btn("write:"+done.j,"Write "+done.ch+" by hand","Today’s practice is done · optional stroke order"):"")+
+ (due.length&&!saved?btn("recap","Bring back "+Math.min(due.length,3)+(due.length===1?" word":" words"),"One short prompt each · optional review"):"")+
+ (saved?btn("resume",saved.opts?.recap?"Resume word review":"Resume other practice",esc(saved.title)+" · "+(saved.i+1)+" / "+saved.ids.length):"")+
+ '<div class="dailyNav"><button data-go="notebook">漢字　Notebook</button><button data-go="weak">Weak points</button><button data-go="path">50 sessions</button></div>';
+
+
+
+
+
+
+
+}
+const deny=put("daily.deny","ううん、昨日[きのう]は割[わ]らなかったよ。","No, she didn’t break it yesterday.","Friend · casual past negative","ううん、きのうは…",{
+ them:"彼女[かのじょ]、昨日[きのう]お皿[さら]を割[わ]ったの？",themEn:"Did she break a plate yesterday?",
+ why:"She and the plate are clear from the question. 昨日は puts the focus on yesterday. よ adds a gentle correction.",
+ tiles:["ううん、","昨日[きのう]は","割[わ]らなかった","よ。"],foils:["割[わ]った","割[わ]らない"]
+},["(ううん|いや|いいえ|)(かのじょは|)きのう(は|)(おさらを|)(わらなかった|わって(い|)ない)(よ|)"]);
+const basics=["te","ta","neg","pastneg"], gloss=["て · link actions","た · did","ない · don’t / won’t","なかった · didn’t"];
+function focusWord(j,start){
+ const {v,ch}=course[j],a=j?v.lines.pastneg:deny,b=v.turn,rows=basics.map(k=>v.items[k]);
+ if(start)return run([...rows,a,b],"Word "+(j+1)+" · "+v.en,{lesson:j,focus:true,repeat:"focus:"+j,scheduled:[],scheduledIds:[]});
+ for(const it of [...rows,a,b])rec("ja",it.id).shown=true;
+ save();
+ panel("Word "+(j+1)+" · Learn first",
+ '<div class="oneHead">'+play(v.w)+line(v.w)+' <b>'+esc(v.en)+'</b></div><p class="oneRule">'+esc(v.type+' · '+v.rule)+'</p>'+
+ '<div class="oneGrid">'+rows.map((it,k)=>'<div><small>'+gloss[k]+'</small>'+line(it.ans)+'</div>').join("")+'</div>'+
+ '<p class="oneRule">For the past negative, change ない to なかった.</p>'+
+ [a,b].map((it,i)=>'<div class="oneLine"><small>'+(i?"Reply":j?"Past negative":"Correct a friend")+' · '+esc(it.en)+'</small>'+play(it.ans)+line(it.ans)+'</div>').join("")+
+ (!j?'<p class="oneRule">わって + しまいました tells the staff it was an accident.</p>':'')+
+ primary("startword:"+j,SIL.on()?"Practise silently":"Practise aloud")+
+ '<p class="oneRule">4 forms, then 2 lines. Missed prompts come back once. You can stop and resume anytime.</p>');
+}
+function recap(){
+ const p=progress(),due=course.filter(x=>p[x.ch]?.next<=todayKey()).sort((a,b)=>p[a.ch].next-p[b.ch].next).slice(0,3);
+ const cards=due.map(({v,ch,reading})=>[v.lines.pastneg,v.turn,reading,v.lines.nppl,v.turn][p[ch].stage]||v.turn);
+ run(cards,"Word review",{recap:true,scheduled:due.map(x=>x.ch),scheduledIds:cards.map(it=>it.id),repeat:"notebook"});
 }
 function lesson(j){
  const {v,ch,setting}=course[j];
@@ -2227,6 +2303,7 @@ function lesson(j){
  '<div class="study">'+play(v.w)+line(v.w)+' <b>'+v.en+'</b><small>'+v.type+' · '+v.rule+'</small></div>'+
  '<div class="study">'+play(v.turn.ans)+line(v.turn.ans)+'<small>'+v.turn.en+'</small></div>'+
  (j===0?'<p class="note">お皿を割る (おさらをわる) means someone breaks a plate. お皿が割れる (おさらがわれる) means the plate breaks.</p>':'')+
+ (state().focusResume?btn("refocus","Resume six prompts",esc(state().focusResume.title)):primary("focus:"+j,"Learn in 6 prompts"))+
  primary("fast:"+j,"1 · Drill it fast")+btn("use:"+j,"2 · Use it in sentences","Real lines, then a reply. This completes the day")+btn("write:"+j,"Write "+ch,"With your finger, then from memory")+btn("quick:"+j,"Five-minute version","Four prompts · keep the habit")+
  cap("Every form")+SPEED.grid(v)+btn("learn:"+j,"How the forms are built","7 worked examples")+(SIL.on()?"":btn("role:"+j,"Try a different conversation","Use with ChatGPT Voice"))+
  (progress()[ch]?btn("unmark:"+j,"Return to my daily list","Keep existing review scores"):btn("known:"+j,"I know this word","Skip it and keep it in my notebook")),"notebook")
@@ -2240,12 +2317,19 @@ function lessonRun(j,quick,use){
  run([...review,...set],"Day "+(j+1)+" · "+v.en,{repeat:(use?"use:":quick?"quick:":"speak:")+j,lesson:j,quick,scheduledIds:quick?[]:review.map(it=>it.id),scheduled:quick?[]:due.map(z=>z.ch)});
 }
 function saveDay(opts,complete){
- let p=progress(),now=todayKey(),{v,ch}=course[opts.lesson];
+ let p=progress(),now=todayKey();
  for(const [idx,c] of opts.scheduled.entries()){
  const e=S.q.find(e=>e.it.id===opts.scheduledIds[idx]&&!e.req);if(!e?.graded||!p[c])continue;
  let stage=e.missed||e.peek?0:p[c].stage+1;
  p[c].stage=stage;p[c].next=stage<5?now+[1,2,4,7,16][stage]:null;
  if(stage>=5)delete p[c].next;
+ }
+ if(opts.recap)return;
+ const {ch}=course[opts.lesson];
+ if(opts.focus&&complete){
+   if(!p[ch]||p[ch].kind==="known")p[ch]={kind:"focus",date:now,next:now+1,stage:0};
+   else p[ch].date=now;
+   return;
  }
  if(!complete)return;
  if(!p[ch]||p[ch].kind!=="full")p[ch]={kind:opts.quick?"short":"full",date:now,next:now+1,stage:0};
@@ -2268,7 +2352,7 @@ function dailyMenu(cmd,k,dest){
  case "known":p[course[j].ch]={kind:"known",date:todayKey()};save();home();return lesson(nextLesson());
  case "unmark":delete p[course[j].ch];save();home();return lesson(j);
  case "write":return writer(j);
- case "notebook":return panel("Kanji notebook",'<p class="note">One new character per lesson. Tap any word to write it again or repeat a lesson.</p>'+course.map(({v,ch,j})=>btn("lesson:"+j,(j+1)+"　"+line(v.w),v.en,(state().written?.[ch]?"✎ ":"")+(({known:"Known",full:"✓",short:"5 min"})[p[ch]?.kind]||"›"))).join(""));
+ case "notebook":return panel("Kanji notebook",'<p class="note">One new character per lesson. Tap any word to write it again or repeat a lesson.</p>'+course.map(({v,ch,j})=>btn("lesson:"+j,(j+1)+"　"+line(v.w),v.en,(state().written?.[ch]?"✎ ":"")+(({known:"Known",full:"✓",focus:"6 ✓",short:"5 min"})[p[ch]?.kind]||"›"))).join(""));
  case "weak":{const arr=Object.values(bank).filter(it=>info(it)?.miss&&info(it).b<3).sort((a,b)=>info(b).miss-info(a).miss);if(!arr.length)return panel("Weak points",'<p>Missed answers will appear here until you get them right across several reviews.</p>'+primary("lesson:"+nextLesson(),"Daily practice"));
  return panel("Weak points",primary("weakrun","Retry up to 12")+arr.slice(0,30).map(it=>'<div class="study">'+play(it.ans)+line(it.ans)+'<small>'+esc(it.en)+' · '+info(it).miss+' missed</small></div>').join(""))}
  case "weakrun":return run(select(Object.values(bank).filter(it=>info(it)?.miss&&info(it).b<3)),"Weak points",{repeat:"weak"});
@@ -2368,7 +2452,7 @@ function home(){
  if(!jp)return;
  const due=pending().length, count=Object.keys(state().rounds||{}).length, i=nextDay(), saved=state().resume;
  $("jpHome").innerHTML=dailyHero(saved)+`
- ${saved&&saved.opts?.lesson==null?btn("resume","Resume practice",esc(saved.title)+" · "+(saved.i+1)+" / "+saved.ids.length):""}
+
  <button class="duejp" data-go="review"><b>${due?"Review "+due+" due":"Review"}</b><span>${due?"Up to 12 prompts →":"​"+(Object.keys(state().items).length?"Revisit recent practice →":"Your missed answers return here")}</span></button>
  <div class="modes">
  <button class="mode" data-go="forms:v"><span>て → た</span><b>Conjugate</b><small>Pick forms or drill one word</small></button>
@@ -2392,13 +2476,13 @@ function round(i){
 }
 function checkpoint(){
  if(S?.mode!=="jp")return;
- state().resume={ids:S.q.map(e=>[e.it.id,e.req,!!e.graded,!!e.missed]),i:S.i,n:S.n,ok:S.ok,miss:S.miss,title:S.topic,opts:S.opts,graded:cur().graded,missed:cur().missed,peek:cur().peek||cur().comparing};
+ state()[S.opts.focus?"focusResume":"resume"]={ids:S.q.map(e=>[e.it.id,e.req,!!e.graded,!!e.missed,!!e.peek,!!e.easy,!!e.whis]),i:S.i,n:S.n,ok:S.ok,miss:S.miss,title:S.topic,opts:S.opts,graded:cur().graded,missed:cur().missed,peek:cur().peek||cur().comparing||cur().revealed};
  save();
 }
 function run(items,title,opts={},resume=null){
  if(!items.length)return toast("Practise a few words first.");
  $("jpSheet").hidden=true; if("speechSynthesis"in window)speechSynthesis.cancel();
- S={mode:"jp",L:"ja",topic:title,q:items.map((it,k)=>({it,req:resume?.ids[k][1]||0,graded:resume?.ids[k][2]||false,missed:resume?.ids[k][3]||false})),i:resume?.i||0,n:resume?.n||0,ok:resume?.ok||0,miss:resume?.miss||0,opts};
+ S={mode:"jp",L:"ja",topic:title,q:items.map((it,k)=>({it,req:resume?.ids[k][1]||0,graded:resume?.ids[k][2]||false,peek:!!resume?.ids[k][4],easy:!!resume?.ids[k][5],whis:!!resume?.ids[k][6],missed:resume?.ids[k][3]||false})),i:resume?.i||0,n:resume?.n||0,ok:resume?.ok||0,miss:resume?.miss||0,opts};
  if(resume)Object.assign(cur(),{graded:resume.graded,missed:resume.missed,peek:resume.peek});
  show("practice");renderItem();checkpoint()
 }
@@ -2407,12 +2491,20 @@ function finishRound(){
  const complete=S.q.every(e=>e.graded),missed=[...new Set(S.q.filter(e=>e.missed||e.req).map(e=>e.it))];
  if(day!=null&&complete)(state().rounds??={})[day]=Date.now();
  if(scene!=null&&complete)(state().sceneDone??={})[scene]=Date.now();
- if(S.opts.lesson!=null)saveDay(S.opts,complete);
- delete state().resume;save();show("done");
+ if(S.opts.lesson!=null||S.opts.recap)saveDay(S.opts,complete);
+ delete state()[S.opts.focus?"focusResume":"resume"];save();show("done");
  $("dTitle").textContent=day!=null?"Session "+(day+1)+(complete?" complete":" · unfinished"):S.topic;
- $("dSum").innerHTML='<b>'+S.ok+' / '+S.n+'</b> unaided on the first try<br>'+ (missed.length?missed.length+" to revisit":"")+(complete?"":"Some prompts were skipped.")+(day!=null&&complete?'<br><br><b>One more, without the screen</b><br>'+esc(scenes[day>>1].turns[day%2?3:1].en):"");
+ $("dSum").innerHTML='<b>'+S.ok+' / '+S.n+'</b> correct on the first try<br>'+ (missed.length?missed.length+" to revisit":"")+(complete?"":"Some prompts were skipped.")+(day!=null&&complete?'<br><br><b>One more, without the screen</b><br>'+esc(scenes[day>>1].turns[day%2?3:1].en):"");
  $("dAgain").textContent=day!=null&&complete?(day<49?"Preview session "+(day+2):"Choose a conversation"):"Practise again";
  S.after=day!=null&&complete?(day<49?"day:"+(day+1):"scenes"):S.opts.repeat||"review";
+ if(S.opts.recap){$("dAgain").textContent="Open notebook";return}
+ if(S.opts.focus&&complete){
+   const {ch,v}=course[S.opts.lesson],n=S.q.filter(e=>!e.req&&e.graded&&!e.missed&&!e.peek).length;
+   $("dTitle").textContent=surface(v.w)+" · practice complete";
+   $("dSum").innerHTML='<b>'+n+' / 6</b> first try without hints'+(S.q.some(e=>e.easy)?' · with choices':S.q.some(e=>e.whis)?' · self-checked':'')+
+   '<br><br>Can you still give this reply?<br><b>'+esc(v.turn.en)+'</b><details class="oneAnswer"><summary>Check the reply</summary>'+line(v.turn.ans)+'</details>';
+   $("dAgain").textContent="Write "+ch+" · optional";S.after="write:"+S.opts.lesson;return
+ }
  if(S.opts.lesson!=null&&complete){
  const j=S.opts.lesson;$("dTitle").textContent="Day "+(j+1)+(S.opts.quick?" · short practice ✓":" complete ✓");
  $("dSum").innerHTML+="<br><br>One more from memory<br><b>"+esc(course[j].v.turn.en)+"</b>";
@@ -2454,6 +2546,10 @@ function go(dest){
  const [cmd,k,num]=dest.split(":"),i=+k,j=+num;
  const drill=(arr,title)=>run(select(arr),title,{repeat:dest});
  switch(cmd){
+ case "focus":return focusWord(i,false);
+ case "startword":return focusWord(i,true);
+ case "recap":return recap();
+ case "refocus":{const z=state().focusResume;return z?run(z.ids.map(([id])=>BYID[id]),z.title,z.opts,z):focusWord(nextLesson(),false)}
  case "day":return day(i);
  case "begin":return round(i);
  case "resume":{const z=state().resume;return run(z.ids.map(([id])=>BYID[id]),z.title,z.opts,z)}
@@ -2543,8 +2639,8 @@ function coachState(){
  const e=cur(),it=e.it,r=recipes.get(it),seen=info(it),model=r?.sentence&&info(r.v.items[r.k]||it);
  const history=seen?.shown?(r&&!r.sentence&&r.k!=="base"?"Form shown before":"Example shown before"):seen?.seen?"Practised before":model?.shown?"Form shown before":model?.seen?"Form practised":r?.sentence?"New sentence":r&&r.k!=="base"?"New form":"New prompt";
  const answer=!$("pAns").hidden,help=e.peek,review=e.req||e.graded;
- $("studyStage").textContent=answer?"Study":help?"With help":review?"From memory":it.id.startsWith("ja.jp.read.")?"Read":"From memory";
- $("studyPast").textContent=help?(e.req>=2?"Practice only":"Returns for a memory check"):review?"Retry · seen this round":history;
+ $("studyStage").textContent=answer?"Study":help?"With help":it.id.startsWith("ja.jp.read.")?"Read":ST.silent&&(ST.how?.ja||"tap")==="tap"?"With choices":"From memory";
+ $("studyPast").textContent=help?(e.req>=(S.opts?.focus?1:2)?"Practice only":"Returns for a memory check"):review?"Retry · seen this round":history;
  $("aShow").textContent=answer?"Hide & try":"Teach me";
  $("aHint").textContent=$("pHint").hidden?"Hint":"Hide hint";
  $("manualjp").hidden=answer||!$("fb").hidden;
@@ -2611,7 +2707,7 @@ function feedback(R,text){
   $("fbTitle").textContent=e.peek?"Correct with help":e.missed||e.req?"Correct on review":it.id.startsWith("ja.jp.read.")?"Read correctly":"Correct from memory";
   const same=jaClean(it.plain)===jaClean(text);
   const matched=!same&&R.key===read(it.ans)&&KANJI.test(text);
-  $("fbMsg").textContent=(matched?"Reading matched · "+R.key:(R.manual?"You confirmed this answer.":""))+((e.peek||e.missed)&&e.req<2?" This comes back later.":"");
+  $("fbMsg").textContent=(matched?"Reading matched · "+R.key:(R.manual?"You confirmed this answer.":""))+((e.peek||e.missed)&&e.req<(S.opts?.focus?1:2)?" This comes back later.":"");
   $("fbMsg").hidden=!$("fbMsg").textContent;
  }else if(R.st==="unsure"){
   $("fbTitle").textContent="Did you say this?";
@@ -2664,6 +2760,7 @@ async function restoreProgress(file){
  if(b.app!=="Sans Faute"||b.format!==1||!["ja","id","fr"].includes(p.lang)||!["ja","id","fr"].every(l=>p.P[l]?.items&&typeof p.P[l].items==="object")||!p.extra||!Number.isFinite(+p.rate))throw 0;
  if(JSON.stringify(p).includes("<"))throw 0;
  if(p.P.ja.resume&&!p.P.ja.resume.ids.every(v=>!!BYID[v[0]]))delete p.P.ja.resume;
+ if(p.P.ja.focusResume&&(!JP.course[p.P.ja.focusResume.opts?.lesson]||!p.P.ja.focusResume.ids.every(v=>!!BYID[v[0]])))delete p.P.ja.focusResume;
  if(!confirm("Replace progress for all three languages on this device with the backup from "+new Date(b.saved).toLocaleDateString()+"?"))return;
  localStorage.setItem("sf:before-restore",JSON.stringify(ST));localStorage.setItem("sf:v1",JSON.stringify(p));location.reload();
  }catch{toast("Couldn’t restore this file. Check your backup and available storage.")}
@@ -2679,12 +2776,61 @@ document.addEventListener("change",e=>{if(e.target.id==="backupFile")restoreProg
    ST.tell = {done:{round:time}, best:{round:seconds}}   ST.speed = {last:{deck:seconds}, words, forms, how:{lang:"tap"|"say"}} */
 const ROUNDS=[{"id":"steve","lang":"fr","t":"Tu connais Steve","en":"You know how Steve is","set":"On your way to the bar. Quotes, then what you told him, then how it ended.","note":"Two pasts at once: j'étais en route (the scene), je suis tombé sur (what happened), j'avais déjà bu (before that). Jump between them without slowing down.","l":[["The other night, I was on my way to the bar when I ran into Steve.","L'autre soir, j'étais en route pour le bar quand je suis tombé sur Steve.","l'autre soir (j'étais en route pour le bar|j'étais en chemin pour le bar|j'étais en route vers le bar|j'allais au bar|je m'en allais au bar) quand (je suis tombé sur|j'ai croisé) steve"],["He said to me, “Come join us, we're all over there!”","Il m'a dit : « Viens nous rejoindre, on est tous là-bas ! »","il m'a (dit|fait) (viens nous rejoindre|viens avec nous) on est tous là-bas"],["But you know how he is: he says “one drink”, and you get home at four in the morning.","Mais tu sais comment il est : il dit « un verre », et tu rentres à quatre heures du matin.","(mais|) (tu sais comment il est|tu le connais) il (te |)dit (juste |)un verre et tu rentres (chez toi |)à quatre heures du matin"],["I'd already had a few drinks, so I told him I didn't feel like going.","J'avais déjà bu quelques verres, alors je lui ai dit que je n'avais pas envie d'y aller.","j'avais déjà (bu|pris) quelques verres (alors|donc|du coup) je lui ai dit que (je n'avais pas envie d'y aller|ça ne me disait rien d'y aller)"],["He asked me why I was going home so early.","Il m'a demandé pourquoi je rentrais si tôt.","il m'a demandé pourquoi (je rentrais|j'allais rentrer) (chez moi |)(si|aussi) tôt"],["I told him, “I have to get up at six, I promised a friend I'd go surfing.”","Je lui ai dit : « Je dois me lever à six heures, j'ai promis à un pote d'aller surfer. »","je lui ai (dit|répondu) (je dois|il faut que) (me lever|je me lève) à six heures j'ai promis à un (pote|ami|copain) (d'aller surfer|d'aller faire du surf|que j'irais surfer)"],["In the end I stayed for one drink, and of course I got home at four.","Finalement, je suis resté pour un verre, et bien sûr, je suis rentré à quatre heures.","(finalement|au final|en fin de compte) je suis resté (pour|prendre|boire) un verre et (bien sûr|évidemment) je suis rentré à quatre heures (du matin|)"]],"f":[["Il m'a dit : « Viens nous rejoindre, on est tous là-bas ! »","Il m'a dit de venir les rejoindre, qu'ils étaient tous là-bas.","il m'a dit de venir les rejoindre (et |)(qu'ils|parce qu'ils) étaient tous là-bas"],["Je lui ai dit que je n'avais pas envie d'y aller.","Je lui ai dit : « Je n'ai pas envie d'y aller. »"],["Il m'a demandé pourquoi je rentrais si tôt.","Il m'a demandé : « Pourquoi tu rentres si tôt ? »","il m'a demandé pourquoi (est-ce que |)(tu rentres|rentres-tu) (si|aussi) tôt"],["Je lui ai dit : « Je dois me lever à six heures. »","Je lui ai dit que je devais me lever à six heures.","je lui ai dit (que je devais me lever|qu'il fallait que je me lève) à six heures"]]},{"id":"scooter","lang":"fr","t":"En panne","en":"Out of petrol","set":"Your scooter dies in the rice fields and a guy stops to help.","note":"Ce qu'il a becomes ce qu'il avait once you report it. La veille = the day before, seen from the story.","l":[["I was driving home when my scooter broke down in the middle of the rice fields.","Je rentrais chez moi quand mon scooter est tombé en panne au milieu des rizières.","(je rentrais|j'étais en train de rentrer) (chez moi|à la maison) quand mon scooter est tombé en panne (au milieu des|en plein milieu des|dans les) rizières"],["A guy stopped and asked me if I needed help.","Un type s'est arrêté et m'a demandé si j'avais besoin d'aide.","un (type|mec|gars|homme) s'est arrêté et (il |)m'a demandé si j'avais besoin (d'aide|d'un coup de main)"],["I told him I didn't know what was wrong with it.","Je lui ai dit que je ne savais pas ce qu'il avait.","je lui ai dit que je ne savais pas (ce qu'il avait|ce qui n'allait pas)"],["He looked at it for two seconds and asked me, “When did you last fill it up?”","Il l'a regardé deux secondes et m'a demandé : « Tu as fait le plein quand, la dernière fois ? »","il l'a regardé (pendant |)deux secondes et (il |)m'a (demandé|dit) (tu as fait le plein quand la dernière fois|quand est-ce que tu as fait le plein (pour |)la dernière fois|c'est quand la dernière fois que tu as fait le plein|c'était quand la dernière fois que tu as fait le plein)"],["I was sure I'd filled it up the day before.","J'étais sûr d'avoir fait le plein la veille.","j'étais (sûr|certain) (d'avoir|que j'avais) fait le plein la veille"],["Except that a friend had borrowed it from me in the meantime.","Sauf qu'entre-temps, un pote me l'avait emprunté.","(sauf qu'entre-temps un (pote|ami|copain) me l'avait emprunté|sauf qu'un (pote|ami|copain) me l'avait emprunté entre-temps)"],["If he'd told me, I wouldn't have run out of petrol.","S'il me l'avait dit, je ne serais pas tombé en panne d'essence.","s'il (me l'avait|m'avait) dit (ça |)je ne serais pas tombé en panne (d'essence|)"]],"f":[["Il m'a demandé si j'avais besoin d'aide.","Il m'a demandé : « Tu as besoin d'aide ? »","il m'a demandé (est-ce que |)(tu as|vous avez|as-tu) besoin d'aide"],["Je lui ai dit que je ne savais pas ce qu'il avait.","Je lui ai dit : « Je ne sais pas ce qu'il a. »"],["Il m'a demandé : « Tu as fait le plein quand, la dernière fois ? »","Il m'a demandé quand j'avais fait le plein pour la dernière fois.","il m'a demandé quand (est-ce que |)j'avais fait le plein (pour |)la dernière fois"]]},{"id":"secret","lang":"fr","t":"Ne le dis à personne","en":"Don't tell anyone","set":"Julie tells you a secret. Start in the present, the way people do, then drop into the past.","note":"Storytellers slip into the present for the opening: Julie m'appelle et me dit… Then come back to the past for the rest.","l":[["Last week, Julie calls me and says, “Promise me you won't tell anyone.”","La semaine dernière, Julie m'appelle et me dit : « Promets-moi de ne le dire à personne. »","la semaine dernière julie m'appelle et (elle |)me (dit|fait) promets-moi (de ne le dire à personne|de ne pas le dire|de n'en parler à personne|que tu ne le diras à personne)"],["I tell her, “Of course, I promise.”","Je lui dis : « Bien sûr, je te le promets. »","je lui dis (bien sûr|évidemment) je (te le|te) promets"],["She told me she was leaving her job and moving to Portugal.","Elle m'a dit qu'elle quittait son travail et qu'elle partait vivre au Portugal.","elle m'a dit qu'elle (quittait|allait quitter) son (travail|boulot|job) et (qu'elle |)(partait vivre|allait vivre|déménageait|partait s'installer) au portugal"],["Two days later, I ran into Marc, who asked me if I'd heard the news.","Deux jours plus tard, je suis tombé sur Marc, qui m'a demandé si j'étais au courant.","deux jours (plus tard|après) (je suis tombé sur|j'ai croisé) marc (qui|et il) m'a demandé si (j'étais au courant|j'avais entendu la nouvelle|j'avais appris la nouvelle)"],["I didn't know what to say to him, so I said, “What news?”","Je ne savais pas quoi lui dire, alors j'ai dit : « Quelle nouvelle ? »","je ne savais pas quoi lui (dire|répondre) (alors|donc|du coup) (j'ai|je lui ai) (dit|répondu|fait|demandé) quelle nouvelle"],["He told me that Julie had told everyone the night before.","Il m'a dit que Julie l'avait dit à tout le monde la veille.","il m'a dit que julie l'avait (dit|annoncé|raconté) à tout le monde (la veille|la veille au soir)"],["Apparently I was the only one who'd kept the secret.","Apparemment, j'étais le seul à avoir gardé le secret.","(apparemment|il paraît que) j'étais le seul (à avoir|qui avait) gardé le secret"]],"f":[["Elle me dit : « Promets-moi de ne le dire à personne. »","Elle m'a fait promettre de ne le dire à personne.","elle m'a (fait promettre|demandé de lui promettre) de (ne le dire|n'en parler) à personne"],["Elle m'a dit qu'elle quittait son travail.","Elle m'a dit : « Je quitte mon travail. »","elle m'a dit je (quitte|vais quitter) mon (travail|boulot|job)"],["Il m'a demandé si j'étais au courant.","Il m'a demandé : « Tu es au courant ? »","il m'a demandé (est-ce que |)(tu es|es-tu) au courant"],["Il m'a dit : « Julie l'a dit à tout le monde hier. »","Il m'a dit que Julie l'avait dit à tout le monde la veille."]]},{"id":"passport","lang":"fr","t":"Le passeport","en":"The passport","set":"Five in the morning, last day of the tour. A guest calls you in a panic.","note":"You're reporting for two people now: mon passeport → son passeport, notre vol → leur vol.","l":[["At five in the morning, a guest called me, completely panicked.","À cinq heures du matin, un client m'a appelé, complètement paniqué.","à cinq heures du matin un client m'a (appelé|téléphoné) (complètement |)(paniqué|en panique)"],["He told me, “I can't find my passport and our flight's at nine!”","Il m'a dit : « Je ne trouve plus mon passeport et notre vol est à neuf heures ! »","il m'a dit je (ne trouve plus|ne trouve pas|ne retrouve plus|ne retrouve pas) mon passeport et notre (vol|avion) est à neuf heures"],["I told him to calm down and asked him where he'd last seen it.","Je lui ai dit de se calmer et je lui ai demandé où il l'avait vu pour la dernière fois.","je lui ai dit de se calmer et je lui ai demandé où il l'avait vu (pour |)la dernière fois"],["He told me he'd put it somewhere safe so he wouldn't lose it.","Il m'a dit qu'il l'avait mis en lieu sûr pour ne pas le perdre.","il m'a dit qu'il l'avait mis (en lieu sûr|dans un endroit sûr|quelque part en sécurité) pour ne pas le perdre"],["We went through everything: his bag, his jacket, even the fridge.","On a tout fouillé : son sac, sa veste, même le frigo.","(on a tout fouillé|nous avons tout fouillé) son sac sa veste (et |)même le frigo"],["Then his wife asked us what we were looking for.","Puis sa femme nous a demandé ce qu'on cherchait.","(puis|et puis|ensuite|après) sa femme nous a demandé ce (qu'on cherchait|que nous cherchions)"],["It had been in her bag since the day before.","Il était dans son sac à elle depuis la veille.","il était dans son sac (à elle |)depuis la veille"]],"f":[["Il m'a dit : « Je ne trouve plus mon passeport et notre vol est à neuf heures. »","Il m'a dit qu'il ne trouvait plus son passeport et que leur vol était à neuf heures.","il m'a dit qu'il ne (trouvait|retrouvait) plus son passeport et que leur vol était à neuf heures"],["Je lui ai dit de se calmer.","Je lui ai dit : « Calme-toi. »","je lui ai dit (calme-toi|calmez-vous)"],["Il m'a dit : « Je l'ai mis en lieu sûr pour ne pas le perdre. »","Il m'a dit qu'il l'avait mis en lieu sûr pour ne pas le perdre."],["Elle nous a demandé ce qu'on cherchait.","Elle nous a demandé : « Qu'est-ce que vous cherchez ? »","elle nous a demandé (qu'est-ce que vous cherchez|vous cherchez quoi|que cherchez-vous)"]]},{"id":"landlord","lang":"fr","t":"La fuite","en":"The leak","set":"Your landlord finally turns up. The leak is three weeks old.","note":"Something still going on takes the imparfait with depuis: ça fuyait depuis trois semaines. Not avait fui.","l":[["My landlord came by yesterday. He'd told me he'd come on Monday.","Mon propriétaire est passé hier. Il m'avait dit qu'il viendrait lundi.","mon (propriétaire|proprio) est (passé|venu) hier il m'avait dit qu'il (viendrait|passerait) lundi"],["He asked me if it was still leaking.","Il m'a demandé si ça fuyait encore.","il m'a demandé si ça fuyait (encore|toujours)"],["I told him, “It's been leaking for three weeks. I've already called you four times!”","Je lui ai dit : « Ça fuit depuis trois semaines. Je t'ai déjà appelé quatre fois ! »","je lui ai (dit|répondu) (ça fuit depuis trois semaines|ça fait trois semaines que ça fuit) je (t'ai|vous ai) déjà appelé quatre fois"],["He swore to me that he'd never got my messages.","Il m'a juré qu'il n'avait jamais reçu mes messages.","il m'a juré (qu'il n'avait jamais|n'avoir jamais|de n'avoir jamais) (reçu|eu) mes messages"],["While he was telling me that, I could see my name on his phone.","Pendant qu'il me disait ça, je voyais mon nom sur son téléphone.","(pendant qu'il|alors qu'il) me disait ça je (voyais|pouvais voir) mon nom sur son (téléphone|portable)"],["He went bright red and promised me he'd have the leak fixed the next day.","Il est devenu tout rouge et m'a promis de faire réparer la fuite le lendemain.","il est devenu tout rouge et (il |)m'a promis (de faire|qu'il ferait) réparer la fuite le lendemain"],["That was a month ago. I'm still waiting.","C'était il y a un mois. J'attends toujours.","c'était il y a un mois j'attends (toujours|encore)"]],"f":[["Il m'avait dit : « Je viendrai lundi. »","Il m'avait dit qu'il viendrait lundi."],["Il m'a demandé si ça fuyait encore.","Il m'a demandé : « Ça fuit encore ? »","il m'a demandé (est-ce que |)ça fuit (encore|toujours)"],["Je lui ai dit : « Je t'ai déjà appelé quatre fois ! »","Je lui ai dit que je l'avais déjà appelé quatre fois."],["Il m'a promis : « Je ferai réparer la fuite demain. »","Il m'a promis qu'il ferait réparer la fuite le lendemain.","il m'a promis (qu'il ferait|de faire) réparer la fuite le lendemain"]]},{"id":"table","lang":"fr","t":"La mauvaise table","en":"The wrong table","set":"A woman sits down at your table. She thinks you're someone else.","note":"Qu'est-ce que tu veux ? becomes ce que je voulais. On se connaît ? becomes si on se connaissait.","l":[["I was having a coffee when a woman sat down at my table.","Je prenais un café quand une femme s'est assise à ma table.","(je prenais|je buvais|j'étais en train de prendre|j'étais en train de boire) un café quand une femme s'est (assise|installée) à ma table"],["She said to me, “Finally! I've been looking for you for twenty minutes.”","Elle m'a dit : « Enfin ! Ça fait vingt minutes que je te cherche. »","elle m'a dit enfin (ça fait vingt minutes que je (te|vous) cherche|je (te|vous) cherche depuis vingt minutes)"],["I asked her if we knew each other.","Je lui ai demandé si on se connaissait.","je lui ai demandé si (on se connaissait|nous nous connaissions)"],["She laughed and asked me what I wanted to order.","Elle a ri et m'a demandé ce que je voulais commander.","elle (a ri|a rigolé|s'est mise à rire) et (elle |)m'a demandé ce que je voulais commander"],["I was about to explain it to her when her phone rang.","J'allais le lui expliquer quand son téléphone a sonné.","(j'allais|j'étais sur le point de) (le |)lui expliquer quand son (téléphone|portable) a sonné"],["It was her real date, and he was asking her why she was with another guy.","C'était son vrai rendez-vous, et il lui demandait pourquoi elle était avec un autre type.","c'était son vrai (rendez-vous|rencard) et il lui demandait pourquoi elle était avec un autre (type|mec|gars|homme)"],["He was sitting two tables away from us.","Il était assis à deux tables de nous.","il était assis à deux tables de (nous|la nôtre)"]],"f":[["Elle m'a dit : « Ça fait vingt minutes que je te cherche. »","Elle m'a dit que ça faisait vingt minutes qu'elle me cherchait.","elle m'a dit (que ça faisait vingt minutes qu'elle me cherchait|qu'elle me cherchait depuis vingt minutes)"],["Je lui ai demandé si on se connaissait.","Je lui ai demandé : « On se connaît ? »","je lui ai demandé (est-ce qu'|)on se connaît"],["Elle m'a demandé ce que je voulais commander.","Elle m'a demandé : « Qu'est-ce que tu veux commander ? »","elle m'a demandé (qu'est-ce que (tu veux|vous voulez) commander|(tu veux|vous voulez) commander quoi)"],["Il lui a demandé : « Pourquoi tu es avec un autre type ? »","Il lui a demandé pourquoi elle était avec un autre type.","il lui a demandé pourquoi elle était avec un autre (type|mec|gars)"]]},{"id":"airport","lang":"fr","t":"J'aurais dû l'écouter","en":"I should have listened to him","set":"Your brother warned you about the traffic.","note":"Il y aura becomes il y aurait after a past verb. Demain becomes le lendemain.","l":[["My brother had told me, “Leave early, there'll be traffic.”","Mon frère m'avait dit : « Pars tôt, il y aura des bouchons. »","mon frère m'avait dit pars tôt il (y aura|va y avoir) (des bouchons|des embouteillages|du trafic)"],["I told him that I knew the road and that there was never anyone on Sundays.","Je lui ai dit que je connaissais la route et qu'il n'y avait jamais personne le dimanche.","je lui ai dit que je connaissais la route et qu'il n'y avait jamais personne le dimanche"],["Obviously, I got stuck behind a ceremony for an hour.","Évidemment, je suis resté coincé une heure derrière une cérémonie.","(évidemment|bien sûr|forcément) je (suis resté|me suis retrouvé) (coincé|bloqué) ((pendant |)une heure derrière une cérémonie|derrière une cérémonie pendant une heure)"],["When I got to the airport, the woman told me that boarding had just closed.","Quand je suis arrivé à l'aéroport, la dame m'a dit que l'embarquement venait de fermer.","quand je suis arrivé à l'aéroport la (dame|femme) m'a dit que l'embarquement venait de (fermer|se terminer|finir)"],["I asked her if there was another flight, and she said the next one was leaving the following day.","Je lui ai demandé s'il y avait un autre vol, et elle m'a dit que le prochain partait le lendemain.","je lui ai demandé s'il y avait un autre vol et elle m'a (dit|répondu) que le (prochain|suivant) partait le lendemain"],["If I'd listened to him, I'd already be at the beach.","Si je l'avais écouté, je serais déjà à la plage.","si je l'avais écouté je serais déjà (à|sur) la plage"],["The worst part is that he's going to remind me of it my whole life.","Le pire, c'est qu'il va me le rappeler toute ma vie.","le pire c'est qu'il va me (le rappeler|en parler) (pendant |)toute ma vie"]],"f":[["Il m'avait dit : « Pars tôt, il y aura des bouchons. »","Il m'avait dit de partir tôt, qu'il y aurait des bouchons.","il m'avait dit de partir tôt (et |parce |)qu'il y aurait des (bouchons|embouteillages)"],["Je lui ai dit que je connaissais la route.","Je lui ai dit : « Je connais la route. »"],["Elle m'a dit : « L'embarquement vient de fermer. »","Elle m'a dit que l'embarquement venait de fermer."],["Elle m'a dit : « Le prochain part demain. »","Elle m'a dit que le prochain partait le lendemain."]]},{"id":"wave","lang":"fr","t":"Trois secondes","en":"Three seconds","set":"Out in the water with Wayan. He shouts, you doubt, you go.","note":"Shouted orders become de + infinitive: Fais attention ! → de faire attention.","l":[["We were sitting on our boards, waiting for a set.","On était assis sur nos planches, on attendait une série.","(on était assis|nous étions assis) sur nos planches (et |)(on attendait|à attendre|en attendant|nous attendions) une série"],["Wayan shouted to me, “Go, go, this one's yours!”","Wayan m'a crié : « Vas-y, vas-y, celle-là est pour toi ! »","wayan m'a crié vas-y (vas-y |)(celle-là|celle-ci|elle) est (pour|à) toi"],["I told myself I wasn't good enough, but I went for it anyway.","Je me suis dit que je n'étais pas assez bon, mais j'y suis allé quand même.","je me suis dit que je n'étais pas assez (bon|doué) mais j'y suis (allé quand même|quand même allé)"],["I stood up, I could see the beach, and for three seconds I was a god.","Je me suis levé, je voyais la plage, et pendant trois secondes, j'étais un dieu.","je me suis (levé|mis debout) (et |)je voyais la plage et pendant trois secondes j'étais un dieu"],["Then someone shouted at me to watch out.","Puis quelqu'un m'a crié de faire attention.","(puis|et puis|ensuite|et là) quelqu'un m'a crié de faire (attention|gaffe)"],["When I came back up, Wayan was asking me if I was still alive.","Quand je suis remonté, Wayan me demandait si j'étais encore vivant.","quand je suis remonté (à la surface |)wayan me demandait si j'étais (encore|toujours) (vivant|en vie)"],["I told him I wanted to go again.","Je lui ai dit que je voulais y retourner.","je lui ai dit que je voulais (y retourner|recommencer|le refaire)"]],"f":[["Wayan m'a crié : « Vas-y, celle-là est pour toi ! »","Wayan m'a crié d'y aller, que celle-là était pour moi.","wayan m'a crié d'y aller (et |)que celle-là était (pour moi|à moi)"],["Je me suis dit que je n'étais pas assez bon.","Je me suis dit : « Je ne suis pas assez bon. »"],["Quelqu'un m'a crié de faire attention.","Quelqu'un m'a crié : « Fais attention ! »","quelqu'un m'a crié (fais |)attention"],["Il me demandait si j'étais encore vivant.","Il me demandait : « Tu es encore vivant ? »","il me demandait (est-ce que |)tu es (encore|toujours) vivant"]]},{"id":"f1","lang":"fr","t":"Elle m'a dit que…","en":"What did she say?","set":"Flight Practice 1. Retell this days later. Start each line with a past reporting verb.","note":"Her tu becomes your je. Her je becomes elle. An order becomes de + infinitive.","l":[["The other day, she said to me, « Je n'avais aucune idée de ce dont tu parlais. »","L'autre jour, elle m'a dit qu'elle n'avait aucune idée de ce dont je parlais."],["I asked her, « Tu as lu mon message ? »","Je lui ai demandé si elle avait lu mon message."],["She replied, « Je ne l'ai jamais reçu. »","Elle m'a répondu qu'elle ne l'avait jamais reçu.","elle m'a (répondu|dit) qu'elle ne l'avait jamais reçu"],["I asked her, « Qu'est-ce que tu veux que je fasse ? »","Je lui ai demandé ce qu'elle voulait que je fasse."],["She said, « Renvoie-le-moi demain. »","Elle m'a dit de le lui renvoyer le lendemain.","elle m'a (dit|demandé) de le lui renvoyer le lendemain"],["I got annoyed and told her, « Va-t'en ! »","Je me suis énervé et je lui ai dit de s'en aller.","je me suis (énervé|fâché) et je lui ai dit de (s'en aller|partir)"]],"f":[]},{"id":"f2","lang":"fr","t":"Le message perdu","en":"The missing message","set":"Flight Practice 2. Quote the words in quotation marks exactly. Report the other lines.","note":"Say both sides. Why didn't you send it to me again? is direct. Everything else is reported.","l":[["The next morning she asked me, “Why didn't you send it to me again?”","Le lendemain matin, elle m'a demandé : « Pourquoi tu ne me l'as pas renvoyé ? »","le lendemain matin elle m'a demandé pourquoi (est-ce que |)(tu ne me l'as pas|ne me l'as-tu pas) renvoyé"],["I told her I'd already sent it to her twice.","Je lui ai dit que je le lui avais déjà envoyé deux fois.","je lui ai dit que je (le |)lui avais déjà envoyé deux fois"],["She asked me which address I'd sent it to.","Elle m'a demandé à quelle adresse je l'avais envoyé."],["I replied, “The one you gave me yesterday.”","Je lui ai répondu : « À celle que tu m'as donnée hier. »","je lui ai (répondu|dit) (à |)celle que tu m'as donnée hier"],["She told me she no longer used it and asked me to delete it.","Elle m'a dit qu'elle ne l'utilisait plus et m'a demandé de la supprimer.","elle m'a dit qu'elle ne l'utilisait plus et (elle |)m'a demandé de (la|l') (supprimer|effacer)"],["I promised her, “I'll take care of it.”","Je lui ai promis : « Je vais m'en occuper. »","je lui ai promis je (vais m'en occuper|m'en occuperai|m'en occupe)"]],"f":[["Elle m'a demandé : « Pourquoi tu ne me l'as pas renvoyé ? »","Elle m'a demandé pourquoi je ne le lui avais pas renvoyé.","elle m'a demandé pourquoi je ne (le |)lui avais pas renvoyé"],["Je lui ai dit que je le lui avais déjà envoyé deux fois.","Je lui ai dit : « Je te l'ai déjà envoyé deux fois. »"],["Elle m'a demandé à quelle adresse je l'avais envoyé.","Elle m'a demandé : « À quelle adresse tu l'as envoyé ? »","elle m'a demandé (à quelle adresse (est-ce que |)(tu l'as|l'as-tu) envoyé|tu l'as envoyé à quelle adresse)"],["Je lui ai promis : « Je vais m'en occuper. »","Je lui ai promis de m'en occuper.","je lui ai promis (de m'en occuper|que j'allais m'en occuper|que je m'en occuperais)"]]},{"id":"f3","lang":"fr","t":"Deux billets à Kyoto","en":"Two tickets in Kyoto","set":"Flight Practice 3. Say les billets and les clients once, then only pronouns. One single story.","note":"Les leur carries two facts: les = the tickets, leur = the guests. In je leur en ai donné deux, en leaves room to say how many.","l":[["Two guests asked me for their tickets at the station.","À la gare, deux clients m'ont demandé leurs billets.","(à la gare deux clients m'ont demandé leurs billets|deux clients m'ont demandé leurs billets à la gare)"],["I was sure I'd already given them to them.","J'étais sûr de les leur avoir déjà donnés.","j'étais sûr (de les leur avoir déjà donnés|de les leur avoir donnés|que je les leur avais déjà donnés)"],["They told me I'd only shown them to them.","Ils m'ont dit que je les leur avais seulement montrés.","ils m'ont dit que je (les leur avais seulement montrés|les leur avais juste montrés|ne les leur avais que montrés)"],["I still had three of them in my bag.","Il m'en restait trois dans mon sac.","(il m'en restait (encore |)trois|j'en avais encore trois) dans mon sac"],["I gave them two and kept one for myself.","Je leur en ai donné deux et j'en ai gardé un pour moi."],["I asked them not to lose them.","Je leur ai demandé de ne pas les perdre.","je leur ai (demandé|dit) de ne pas les perdre"]],"f":[["Ils m'ont dit que je les leur avais seulement montrés.","Ils m'ont dit : « Tu nous les as seulement montrés. »","ils m'ont dit (tu nous les as|vous nous les avez) (seulement|juste) montrés"],["Je leur ai dit : « Ne les perdez pas ! »","Je leur ai dit de ne pas les perdre.","je leur ai (dit|demandé) de ne pas les perdre"]]},{"id":"f4","lang":"fr","t":"Retour à l'auberge","en":"Back to the inn","set":"Flight Practice 4. You're a guide talking about yourself, then about Léa. Use y, en and reflexives.","note":"In lui en parler, lui is the person and en is the issue. In s'y rendre, y is the place.","l":[["I'd already been to that inn twice. (se rendre)","Je m'étais déjà rendu deux fois dans cette auberge.","je m'étais déjà rendu (deux fois dans|deux fois à|dans) cette auberge (deux fois|)"],["I'd planned to go back there to speak to the owner.","J'avais prévu d'y retourner pour parler à la propriétaire.","j'avais prévu d'y retourner pour parler (à la|au) propriétaire"],["There was a problem with the booking, but Léa hadn't noticed it.","Il y avait un problème avec la réservation, mais Léa ne s'en était pas aperçue.","il y avait un problème avec la réservation mais léa ne (s'en était pas (aperçue|rendu compte)|l'avait pas remarqué)"],["When she realized it, she called me.","Quand elle s'en est rendu compte, elle m'a appelé.","quand elle s'en est (rendu compte|aperçue) elle m'a appelé"],["She asked me if I'd spoken to the owner about it.","Elle m'a demandé si j'en avais parlé à la propriétaire.","elle m'a demandé si j'en avais parlé (à la|au) propriétaire"],["I told her I'd speak to the owner about it when I got there. (lui, en)","Je lui ai dit que je lui en parlerais en arrivant.","je lui ai dit que je lui en parlerais (en arrivant|quand j'arriverais|à mon arrivée)"]],"f":[["Elle m'a demandé si j'en avais parlé à la propriétaire.","Elle m'a demandé : « Tu en as parlé à la propriétaire ? »","elle m'a demandé (est-ce que |)tu en as parlé à la propriétaire"],["Je lui ai dit : « Je lui en parlerai en arrivant. »","Je lui ai dit que je lui en parlerais en arrivant."]]},{"id":"f5","lang":"fr","t":"Si j'avais su…","en":"If I'd known…","set":"Flight Practice 5. Keep the time of the condition separate from the time of the result.","note":"Real: si + présent. Imagined now: si + imparfait. Missed chance: si + plus-que-parfait. The result can still be about now.","l":[["If I have time tomorrow, I'll visit her.","Si j'ai le temps demain, je lui rendrai visite.","si j'ai le temps demain (je lui rendrai visite|j'irai la voir)"],["If I had more time, I'd visit them more often.","Si j'avais plus de temps, je leur rendrais visite plus souvent.","si j'avais plus de temps (je leur rendrais visite|j'irais les voir) plus souvent"],["If I'd visited her, I'd have stayed longer in Paris.","Si je lui avais rendu visite, je serais resté plus longtemps à Paris.","(si je lui avais rendu visite|si j'étais allé la voir) je serais resté plus longtemps à paris"],["If I hadn't won the contest, I'd never have visited her.","Si je n'avais pas gagné le concours, je ne lui aurais jamais rendu visite.","si je n'avais pas gagné le concours je ne (lui aurais jamais rendu visite|serais jamais allé la voir)"],["If I'd listened to her, I'd still be there now.","Si je l'avais écoutée, j'y serais encore aujourd'hui.","si je l'avais écoutée j'y serais (encore|toujours) (aujourd'hui|maintenant|)"],["If I weren't so absent-minded, I wouldn't have forgotten to give it to her.","Si je n'étais pas si distrait, je n'aurais pas oublié de le lui donner.","si je n'étais pas (si|aussi) (distrait|tête en l'air) je n'aurais pas oublié de le lui donner"]],"f":[]},{"id":"f6","lang":"fr","t":"Les cheveux de Léa","en":"The haircut story","set":"Flight Practice 6. Keep track of who acts on whom.","note":"Fait doesn't change before another verb: s'être fait couper. Compare la faire rire with lui faire acheter quelque chose.","l":[["I'd wanted to visit them before leaving. (rendre visite)","J'avais voulu leur rendre visite avant de partir."],["I'd never visited them before. (rendre visite)","Je ne leur avais encore jamais rendu visite.","je ne leur avais (encore |)jamais rendu visite (avant|)"],["Léa showed up without having had her hair cut.","Léa est arrivée sans s'être fait couper les cheveux.","léa (est arrivée|a débarqué|s'est pointée) sans s'être fait couper les cheveux"],["She told me she'd forgotten to make an appointment.","Elle m'a dit qu'elle avait oublié de prendre rendez-vous."],["I made her laugh, then I persuaded her to come with us. (convaincre)","Je l'ai fait rire, puis je l'ai convaincue de venir avec nous.","je l'ai fait rire (puis|et puis|ensuite|et) je l'ai convaincue de venir avec nous"],["Later, I made her buy the tickets. Then I regretted it.","Plus tard, je lui ai fait acheter les billets. Après, je l'ai regretté.","plus tard je lui ai fait acheter les billets (après|ensuite|puis|et après) je l'ai regretté"]],"f":[["Elle m'a dit qu'elle avait oublié de prendre rendez-vous.","Elle m'a dit : « J'ai oublié de prendre rendez-vous. »"]]},{"id":"f7","lang":"fr","t":"L'homme au portillon","en":"The man at the gate","set":"Flight Practice 7. Report the dialogue from another day, then play all three people.","note":"Qu'est-ce qui becomes ce qui. Qu'est-ce que becomes ce que. The si in line 5 means whether.","l":[["At the gate Léa asked me, « Qu'est-ce qui s'est passé ? » (report it)","Au portillon, Léa m'a demandé ce qui s'était passé.","(au portillon|à la porte|à l'entrée) léa m'a demandé ce qui s'était passé"],["I told her two guests had lost their tickets and I'd just found them.","Je lui ai dit que deux clients avaient perdu leurs billets et que je venais de les retrouver.","je lui ai dit que deux clients avaient perdu leurs billets et que je venais de les (retrouver|trouver)"],["She asked, « Qu'est-ce que tu vas en faire ? » (report it)","Elle m'a demandé ce que j'allais en faire."],["I replied, « Je vais les leur rendre ici, tout de suite. » (report it)","Je lui ai répondu que j'allais les leur rendre sur place, immédiatement.","je lui ai (répondu|dit) que j'allais les leur rendre (sur place|là-bas|là) (immédiatement|tout de suite|aussitôt)"],["The station agent asked me, « Est-ce qu'ils pourront monter à temps ? » (report it)","L'agent m'a demandé s'ils pourraient monter à temps.","l'agent (de gare |)m'a demandé s'ils pourraient monter à temps"],["I told him that if I hadn't found the tickets, they'd have missed the train. Then I handed them back.","Je lui ai dit que si je n'avais pas retrouvé les billets, ils auraient raté le train. Puis je les leur ai rendus.","je lui ai dit que si je n'avais pas (retrouvé|trouvé) les billets ils auraient (raté|manqué|loupé) le train (puis|et puis|ensuite) je les leur ai rendus"]],"f":[["Je lui ai dit que je venais de les retrouver.","Je lui ai dit : « Je viens de les retrouver. »"],["Elle m'a demandé ce que j'allais en faire.","Elle m'a demandé : « Qu'est-ce que tu vas en faire ? »","elle m'a demandé (qu'est-ce que tu vas en faire|tu vas en faire quoi)"],["L'agent m'a demandé s'ils pourraient monter à temps.","L'agent m'a demandé : « Est-ce qu'ils pourront monter à temps ? »","l'agent m'a demandé (est-ce qu'|)ils pourront monter à temps"]]},{"id":"checkin","lang":"ja","t":"チェックイン","en":"Checking in","set":"At the hotel desk with your group. Polite.","note":"着[つ]いていません = hasn't arrived yet. 入[はい]れますか = can we go in.","l":[["Hello, I have a booking under the name Mike.","すみません、マイクで予約[よやく]しています。","(すみません|こんにちは|)まいく(で|のなまえで)よやくして(い|)ます"],["There are eleven of us.","十一人[じゅういちにん]です。","(ぜんぶで|)じゅういちにんです"],["One person hasn't arrived yet.","一人[ひとり]、まだ着[つ]いていません。","ひとり(は|が|)まだ(ついて|きて)(い|)ません"],["Can we leave our bags here?","ここに荷物[にもつ]を置[お]いてもいいですか。","(ここに|)にもつを(ここに|)(おいて|あずけて)もいいですか"],["What time can we get into the rooms?","何時[なんじ]に部屋[へや]に入[はい]れますか。","なんじ(に|から|ごろ|)へや(に|へ)はいれますか"],["This key won't open the door.","この鍵[かぎ]でドアが開[あ]きません。","このかぎ(で|では)(どあ|へや)(が|は)あきません"]],"f":[["まだ着[つ]いていません。 → already arrived","もう着[つ]きました。","もう(つきました|ついて(い|)ます)"],["ここに置[お]きます。 → is it OK if I…?","ここに置[お]いてもいいですか。","(ここに|)おいてもいいですか"],["部屋[へや]に入[はい]ります。 → can I…?","部屋[へや]に入[はい]れますか。","(へやに|)はいれますか"]]},{"id":"dinner","lang":"ja","t":"店[みせ]で","en":"At the restaurant","set":"Eleven hungry guests, one allergy. Polite.","note":"まだ + ていません = haven't yet. 食[た]べられません = can't eat.","l":[["How long is the wait?","どのくらい待[ま]ちますか。","(どのくらい|どれくらい|どのぐらい|どれぐらい|なんぷんくらい|なんぷんぐらい)まちますか"],["One of us can't eat shrimp.","一人[ひとり]、えびが食[た]べられません。","ひとり(は|が|)えび(が|は|を)たべ(ら|)れません"],["Is there shrimp in this?","これにえびが入[はい]っていますか。","これ(に|には)えび(が|は)はいって(い|)ますか"],["We haven't ordered yet.","まだ注文[ちゅうもん]していません。","まだ(ちゅうもんして|たのんで)(い|)ません"],["We didn't order this.","これは頼[たの]んでいません。","これ(は|)((たのんで|ちゅうもんして)(い|)ません|(たのみ|ちゅうもんし)ませんでした)"],["Can we pay separately?","別々[べつべつ]に払[はら]えますか。","べつべつ(に|で)(はらえますか|はらってもいいですか)"]],"f":[["もう注文[ちゅうもん]しました。 → not yet","まだ注文[ちゅうもん]していません。","まだ(ちゅうもんして(い|)ません|です)"],["えびを食[た]べます。 → can't","えびが食[た]べられません。","えび(が|は|を)たべ(ら|)れません"],["別々[べつべつ]に払[はら]います。 → can we…?","別々[べつべつ]に払[はら]えますか。","べつべつ(に|で)はらえますか"]]},{"id":"lastnight","lang":"ja","t":"昨日[きのう]、何[なに]した？","en":"What did you do last night?","set":"Catching up with a friend. Casual.","note":"飲[の]む in motion: 飲[の]みに行[い]った, 飲[の]みすぎた, 飲[の]まない.","l":[["What did you do yesterday?","昨日[きのう]、何[なに]した？","きのう(は|)なに(を|)した(の|)"],["I went drinking with friends.","友達[ともだち]と飲[の]みに行[い]った。","ともだちとのみにいった(よ|)"],["I drank too much.","飲[の]みすぎた。","(ちょっと|)のみすぎ(た|ちゃった)(よ|)"],["I missed the last train, so I walked home.","終電[しゅうでん]を逃[のが]して、歩[ある]いて帰[かえ]った。","しゅうでん(を|)(のがして|のがしたから|のがしちゃって)あるいてかえった(よ|)"],["I couldn't get up this morning.","今朝[けさ]、起[お]きられなかった。","けさ(は|)おき(ら|)れなかった(よ|)"],["I'm not drinking today.","今日[きょう]は飲[の]まない。","きょうは(もう|)のまない(よ|)"]],"f":[["飲[の]む → drank too much","飲[の]みすぎた。","のみすぎ(た|ちゃった)"],["歩[ある]いて帰[かえ]った。 → polite","歩[ある]いて帰[かえ]りました。"],["起[お]きる → couldn't","起[お]きられなかった。","おき(ら|)れなかった"]]},{"id":"message","lang":"ja","t":"ケンの伝言[でんごん]","en":"What Ken said","set":"Pass on what Ken said and what you told him. Casual.","note":"って言[い]ってた keeps the original words. No tense change, unlike French: 来[く]るって言[い]ってた = he said he was coming.","l":[["Ken said he's coming at seven.","ケン、七時[しちじ]に来[く]るって言[い]ってた。","けん(は|が|)しちじにくるっていって(い|)た(よ|)"],["He said he can't come tomorrow.","明日[あした]は来[こ]られないって言[い]ってた。","あした(は|)(こられない|これない)っていって(い|)た(よ|)"],["He said the food was good.","ご飯[はん]、おいしかったって言[い]ってた。","ごはん(は|が|)おいしかったっていって(い|)た(よ|)"],["He asked me where I was going.","どこに行[い]くのって聞[き]かれた。","どこ(に|へ|)いく(の|)(って|と)きかれた(よ|)"],["I told him I didn't know yet.","まだ分[わ]からないって言[い]った。","まだわか(ら|ん)ない(って|と)(いった|こたえた)(よ|)"],["I think he's already gone home.","もう帰[かえ]ったと思[おも]う。","もうかえったとおもう(よ|)"]],"f":[["来[く]る → he said he's coming","来[く]るって言[い]ってた。","くるっていって(い|)た"],["来[こ]ない → he said he's not coming","来[こ]ないって言[い]ってた。","こないっていって(い|)た"],["帰[かえ]った → I think","帰[かえ]ったと思[おも]う。"]]},{"id":"lostphone","lang":"ja","t":"スマホがない","en":"Lost phone","set":"At the station lost-and-found. Polite.","note":"割[わ]れています = is cracked, a state. 見[み]つかったら = if it turns up.","l":[["I think I left my phone on the train.","電車[でんしゃ]にスマホを忘[わす]れたと思[おも]います。","でんしゃに(すまほ|けいたい|でんわ)をわすれたとおもいます"],["It's a black phone, and the screen is cracked.","黒[くろ]いスマホで、画面[がめん]が割[わ]れています。","くろい(すまほ|けいたい)でがめん(が|は)われて(い|)ます"],["I looked for it at the station, but it wasn't there.","駅[えき]で探[さが]しましたが、ありませんでした。","えきでさがし(ましたが|ましたけど|たんですが|たんですけど)(ありませんでした|なかったです)"],["If it turns up, could you call me?","見[み]つかったら、電話[でんわ]してもらえますか。","みつかったらでんわして(もらえますか|いただけますか|くれますか|ください)"],["I can't call anyone, so I'm stuck.","誰[だれ]にも電話[でんわ]できなくて、困[こま]っています。","だれにもでんわ(が|)できなくてこまって(い|)ます"],["You found it? Thank you so much!","見[み]つかったんですか。ありがとうございます！","みつか(ったんですか|りましたか)(ほんとうに|)ありがとうございます"]],"f":[["スマホを忘[わす]れました。 → casual, oops","スマホを忘[わす]れちゃった。","すまほ(を|)わすれ(ちゃった|てしまった)(よ|)"],["見[み]つかる → if it turns up","見[み]つかったら"],["電話[でんわ]します。 → can't","電話[でんわ]できません。","でんわ(が|)できません"]]},{"id":"j1","lang":"ja","t":"誰[だれ]が割[わ]った？","en":"Who broke the plate?","set":"Flight Practice 8. Speak politely to the innkeeper.","note":"割[わ]りました = someone broke it. 割[わ]れました = it broke. 割[わ]れていません = it isn't broken.","l":[["One of our guests broke a plate.","うちのお客[きゃく]さんが一人[ひとり]、お皿[さら]を割[わ]りました。","(うちの|)おきゃくさん(がひとり|のひとりが|が)おさらをわりました"],["No, she didn't break it yesterday.","いいえ、彼女[かのじょ]は昨日[きのう]割[わ]りませんでした。","いいえ(かのじょは|)きのう(は|)(わりませんでした|わって(い|)ません)"],["She accidentally dropped it just now.","さっき、うっかり落[お]としてしまいました。","さっき(うっかり|)おとしてしまいました"],["It fell off the table and broke.","テーブルから落[お]ちて、割[わ]れました。","てーぶるからおちてわれ(ました|てしまいました)"],["The other plate isn't broken.","もう一枚[いちまい]は割[わ]れていません。","もういちまい(の(お|)さら|)はわれて(い|)ません"],["She says she's terribly sorry. What should we do?","本人[ほんにん]もすごく申[もう]し訳[わけ]ないと言[い]っています。どうしたらいいですか。","(ほんにん|かのじょ)(も|は)(すごく|とても|)もうしわけない(と|って)いって(い|)ますどう(したら|すれば)いいですか"]],"f":[["お皿[さら]を割[わ]りました。 → didn't","お皿[さら]を割[わ]りませんでした。","(お|)さら(を|は)わりませんでした"],["お皿[さら]が割[わ]れました。 → isn't broken","お皿[さら]は割[わ]れていません。","(お|)さら(は|が)われて(い|)ません"],["落[お]としてしまいました。 → casual","落[お]としちゃった。","おとし(ちゃった|てしまった)(よ|)"]]},{"id":"j2","lang":"ja","t":"あと三分[さんぷん]","en":"Three minutes left","set":"Flight Practice 9. At the station. If you're rushed, lead with lines 1, 2 and 5.","note":"Learn あと三分[さんぷん]で and 今[いま]乗[の]ってもいいですか as chunks.","l":[["Excuse me, our train leaves in three minutes.","すみません、あと三分[さんぷん]で電車[でんしゃ]が出[で]ます。","(すみません|)あとさんぷんででんしゃがで(ます|るんです)"],["Two people in our group have lost their tickets.","うちのグループの二人[ふたり]が切符[きっぷ]をなくしてしまいました。","(うちの|)ぐるーぷのふたりがきっぷをなくし(てしまいました|ました)"],["We've looked for them, but we still haven't found them.","探[さが]したんですが、まだ見[み]つかっていません。","さがし(たんですが|たんですけど|ましたが|ましたけど)まだみつか(って(い|)ません|りません)"],["I have the receipt for the group booking right here.","団体[だんたい]予約[よやく]の領収書[りょうしゅうしょ]はここにあります。","だんたいよやくのりょうしゅうしょ(は|が|なら)ここにあります"],["Could the two of them board now as well?","二人[ふたり]も今[いま]乗[の]ってもいいですか。","ふたりもいまのってもいいですか"],["Could we sort out the paperwork at the ticket gate when we arrive?","着[つ]いた駅[えき]の改札[かいさつ]で手続[てつづ]きをしてもいいですか。","ついたえきのかいさつでてつづき(を|)してもいいですか"]],"f":[["電車[でんしゃ]が出[で]ます。 → already left","電車[でんしゃ]はもう出[で]ました。","(でんしゃ(は|が)もうでました|もうでんしゃ(は|が)でました)"],["まだ見[み]つかっていません。 → found it","見[み]つかりました。","(もう|)みつかりました"],["今[いま]乗[の]ってもいいですか。 → casual","今[いま]乗[の]ってもいい？"]]},{"id":"j3","lang":"ja","t":"間[ま]に合[あ]った？","en":"Did they make it?","set":"Flight Practice 10. Tell the station story to a friend over a drink. Casual.","note":"乗[の]らなかった = didn't get on. 乗[の]れなかった = couldn't. 乗[の]れた = managed to.","l":[["Two people lost their tickets, you know.","二人[ふたり]が切符[きっぷ]をなくしちゃってさ。","ふたりがきっぷ(を|)なくし(ちゃってさ|てしまってさ|ちゃって|ちゃったんだ|ちゃったんだよ)"],["I thought we wouldn't make it.","間[ま]に合[あ]わないと思[おも]った。","まにあわない(と|って)おもった(よ|)"],["At first, those two couldn't get on.","最初[さいしょ]は、二人[ふたり]は乗[の]れなかった。","さいしょ(は|)ふたり(は|が|とも)のれなかった(よ|)"],["But then one of them found both tickets.","でも、そのあと、一人[ひとり]が切符[きっぷ]を二枚[にまい]とも見[み]つけた。","でもそのあとひとりがきっぷをにまいともみつけた(よ|んだ|)"],["In the end, everyone managed to get on.","結局[けっきょく]、みんな乗[の]れたよ。","けっきょくみんな(が|)のれた(よ|)"],["If we'd been just one minute later, we wouldn't have made it.","あと一分[いっぷん]遅[おそ]かったら、間[ま]に合[あ]わなかったよ。","あといっぷんおそかったらまにあわなかった(よ|)"]],"f":[["間[ま]に合[あ]わなかった。 → made it","間[ま]に合[あ]った。","まにあった(よ|)"],["みんな乗[の]れた。 → couldn't","みんな乗[の]れなかった。","みんな(が|)のれなかった(よ|)"],["切符[きっぷ]をなくしちゃった。 → polite","切符[きっぷ]をなくしてしまいました。","きっぷをなくし(てしまいました|ました)"]]},{"id":"j4","lang":"ja","t":"寒[さむ]い部屋[へや]","en":"The room was cold","set":"Flight Practice 11. Reply to the ryokan owner. Change the adjective itself.","note":"寒[さむ]い → 寒[さむ]くない → 寒[さむ]かった → 寒[さむ]くなかった. いい becomes よ in every other form.","l":[["This room is a bit cold.","この部屋[へや]はちょっと寒[さむ]いです。","このへや(は|)(ちょっと|すこし)さむいです"],["It's not cold anymore.","もう寒[さむ]くないです。","もうさむく(ないです|ありません)"],["It was really cold last night.","ゆうべはすごく寒[さむ]かったです。","(ゆうべ|きのうのよる)(は|)(すごく|とても|ほんとうに)さむかったです"],["It wasn't cold this morning.","今朝[けさ]は寒[さむ]くなかったです。","けさ(は|)さむく(なかったです|ありませんでした)"],["It was too hot yesterday, so I couldn't sleep.","昨日[きのう]は暑[あつ]すぎて、眠[ねむ]れませんでした。","きのう(は|)あつすぎて(ねむれませんでした|ねられませんでした|ねむれなかったです)"],["The room was good, but the view wasn't very good.","部屋[へや]はよかったですが、景色[けしき]はあまりよくなかったです。","へやはよかったです(が|けど)けしきはあまりよく(なかったです|ありませんでした)"]],"f":[["部屋[へや]は寒[さむ]いです。 → last night","ゆうべ、部屋[へや]は寒[さむ]かったです。","(ゆうべ(は|)へや(は|が)さむかったです|へや(は|が)ゆうべさむかったです|へやはさむかったです)"],["部屋[へや]はいいです。 → wasn't good","部屋[へや]はよくなかったです。","へや(は|が)よく(なかったです|ありませんでした)"],["眠[ねむ]れませんでした。 → could sleep","眠[ねむ]れました。","(よく|)ねむれました"]]},{"id":"j5","lang":"ja","t":"静[しず]かな店[みせ]","en":"A quiet bar?","set":"Flight Practice 12. Compare two bars with a friend. Casual.","note":"Before a noun: 静[しず]かな. At the end: 静[しず]かだ, じゃない, だった, じゃなかった.","l":[["That place is usually quiet.","あの店[みせ]は普段[ふだん]は静[しず]かだよ。","あのみせ(は|)(ふだん|いつも)(は|)しずか(だよ|だ|)"],["It's not very quiet today.","今日[きょう]はあまり静[しず]かじゃないね。","きょう(は|)(あまり|あんまり)しずかじゃない(ね|よ|)"],["It was quiet last time.","この前[まえ]は静[しず]かだったよ。","(このまえ|まえ)(は|)しずかだった(よ|)"],["It wasn't quiet at all last night.","ゆうべは全然[ぜんぜん]静[しず]かじゃなかった。","(ゆうべ|きのうのよる)(は|)ぜんぜんしずかじゃなかった(よ|)"],["It was lively, but it wasn't noisy.","にぎやかだったけど、うるさくなかったよ。","にぎやかだったけどうるさくなかった(よ|)"],["If you want somewhere quiet, shall we go to the place next door?","静[しず]かな店[みせ]がいいなら、隣[となり]の店[みせ]に行[い]こうか。","しずかな(みせ|ところ)がいいなら(となり|よこ)のみせ(に|へ)いこう(か|よ|)"]],"f":[["静[しず]かだよ。 → wasn't","静[しず]かじゃなかったよ。","しずかじゃなかった(よ|)"],["静[しず]かだった。 → polite","静[しず]かでした。","しずか(でした|だったです)"],["うるさい → wasn't","うるさくなかった。","うるさくなかった(よ|)"]]},{"id":"j6","lang":"ja","t":"船[ふね]の予約[よやく]","en":"The boat booking","set":"Flight Practice 13. Call about a boat trip. Polite.","note":"空[あ]いていますか for tomorrow too. 変[か]えませんでした = didn't change. 変[か]えられませんでした = couldn't.","l":[["Do you have an opening tomorrow at 11:15 for the 30-minute boat ride?","明日[あした]の午前[ごぜん]十一時[じゅういちじ]十五分[じゅうごふん]、三十分[さんじゅっぷん]の船[ふね]のコースは空[あ]いていますか。","あしたの(ごぜん|)じゅういちじじゅうごふん(に|)さんじゅっぷんのふねのこーす(は|が)あいて(い|)ますか"],["When I called yesterday, that time was still available.","昨日[きのう]電話[でんわ]したときは、その時間[じかん]はまだ空[あ]いていました。","きのうでんわしたとき(は|)そのじかんはまだあいて(い|)ました"],["Oh, it's no longer available?","あ、もう空[あ]いていないんですか。","(あ|)もうあいて(い|)(ないんですか|ませんか)"],["If 11:30 is available, could we change to that time?","十一時半[じゅういちじはん]が空[あ]いていたら、その時間[じかん]に変[か]えられますか。","じゅういちじはんがあいて(い|)たらそのじかんにかえ(ら|)れますか"],["We haven't changed the number of people yet.","人数[にんずう]はまだ変[か]えていません。","にんずう(は|)まだかえて(い|)ません"],["I'd like to double-check the time and the number of people.","時間[じかん]と人数[にんずう]をもう一度[いちど]確認[かくにん]したいです。","じかんとにんずうをもういちどかくにんしたい(です|んですが|んですけど)"]],"f":[["空[あ]いています。 → yesterday","昨日[きのう]は空[あ]いていました。","きのう(は|)あいて(い|)ました"],["時間[じかん]を変[か]えます。 → can we…?","時間[じかん]を変[か]えられますか。","じかん(を|が|は)かえ(ら|)れますか"],["もう変[か]えました。 → not yet","まだ変[か]えていません。","まだかえて(い|)ません"]]},{"id":"j7","lang":"ja","t":"女将[おかみ]さんの話[はなし]","en":"What did the owner say?","set":"Flight Practice 14. Tell a friend what happened back at the inn. Casual, with って.","note":"Keep the original words before って. The last verb says whether someone said, asked or thought it.","l":[["The owner asked me, “Was anyone hurt?”","宿[やど]の女将[おかみ]さんに「どなたかけがをしましたか？」って聞[き]かれた。","(やどの|)おかみさんに(どなたか|だれか)けが(を|)しましたか(って|と)きかれた(よ|)"],["I told her, “No, nobody was hurt.”","「いいえ、誰[だれ]もけがしてません」って答[こた]えた。","いいえだれもけが(を|)して(い|)ません(って|と)(こたえた|いった)(よ|)"],["I thought the plate would be expensive.","高[たか]いお皿[さら]だと思[おも]った。","たかい(お|)さらだ(と|って)おもった(よ|)"],["But she said it wasn't expensive at all.","でも、全然[ぜんぜん]高[たか]くなかったって言[い]ってた。","でもぜんぜんたかく(なかった|ない)っていって(い|)た(よ|)"],["She told me we didn't have to pay for it.","お金[かね]は払[はら]わなくていいって言[い]ってくれた。","おかねは(はらわなくて|はらわなくても)いいっていって(くれた|(い|)た)(よ|)"],["I'm glad I spoke to her right away.","すぐに話[はな]してよかったよ。","すぐ(に|)はなしてよかった(よ|)"]],"f":[["高[たか]いです。 → wasn't at all","全然[ぜんぜん]高[たか]くなかったです。","ぜんぜんたかく(なかったです|ありませんでした)"],["お金[かね]を払[はら]います。 → don't have to","お金[かね]を払[はら]わなくていいです。","おかね(を|は)はらわなくて(も|)いいです"],["「誰[だれ]もけがしてません」 → I told her that","誰[だれ]もけがしてないって言[い]った。","だれもけが(を|)して(い|)(ない|ません)(って|と)(いった|こたえた)(よ|)"]]}];
 const PHRASES=[{"id":"said","t":"Who said what","c":[["he told me","il m'a dit"],["I told him","je lui ai dit"],["I'd told him","je lui avais dit"],["he'd told me","il m'avait dit"],["he asked me if…","il m'a demandé si…"],["I asked her what…","je lui ai demandé ce que…"],["I asked them to…","je leur ai demandé de…"],["she told me not to…","elle m'a dit de ne pas…"],["he answered that…","il m'a répondu que…"],["I told myself that…","je me suis dit que…"],["he was telling me that…","il me disait que…"],["she made me promise to…","elle m'a fait promettre de…"],["they'd promised us that…","ils nous avaient promis que…"],["and he goes, “…”","et là, il me fait : « … »"],["I'd never told her that","je ne lui avais jamais dit ça"]]},{"id":"scene","t":"Setting the scene","c":[["the other day","l'autre jour"],["I was on my way to the bar","j'étais en route pour le bar"],["I was about to leave","j'allais partir"],["I'd just got home","je venais de rentrer"],["I was in the middle of eating","j'étais en train de manger"],["I'd been waiting for an hour","j'attendais depuis une heure"],["I'd already had a few drinks","j'avais déjà bu quelques verres"],["it was getting late","il commençait à se faire tard"],["I didn't feel like going","je n'avais pas envie d'y aller"],["everything was going well","tout se passait bien"]]},{"id":"turn","t":"Then it happens","c":[["I ran into Steve","je suis tombé sur Steve"],["all of a sudden","tout à coup"],["that's when…","c'est là que…"],["I realised that…","je me suis rendu compte que…"],["he showed up","il a débarqué"],["he started yelling","il s'est mis à crier"],["I ended up staying","j'ai fini par rester"],["I didn't know what to say","je ne savais pas quoi dire"],["he left without saying anything","il est parti sans rien dire"],["in the end","finalement"]]},{"id":"aside","t":"Side comments","c":[["you know how he is","tu sais comment il est"],["except that…","sauf que…"],["so… (casual)","du coup…"],["anyway… (wrapping up)","bref…"],["the worst part is that…","le pire, c'est que…"],["it turned out that…","il s'est avéré que…"],["apparently","apparemment"],["as if nothing had happened","comme si de rien n'était"],["I swear","je te jure"],["guess what","tu sais quoi ?"]]},{"id":"back","t":"Looking back","c":[["I should have stayed home","j'aurais dû rester chez moi"],["if I'd known","si j'avais su"],["I'd never have gone","je n'y serais jamais allé"],["he could have told me","il aurait pu me le dire"],["I shouldn't have said that","je n'aurais pas dû dire ça"],["it would have been easier","ça aurait été plus simple"],["I'd have liked to see that","j'aurais bien aimé voir ça"],["I'd do it again","je le referais"],["I still think about it","j'y pense encore"],["it could have been worse","ça aurait pu être pire"]]}];
+// Phrase boundaries keep the decisions about person, tense and pronouns on a phone screen.
+const phrase=(prompt,model,foils,why,acc=null)=>{
+ const tiles=model.split("|").map(s=>s.replace(/[.,!?;:«»]/g,"").trim()).filter(Boolean);
+ return [prompt,model.replace(/\|/g," "),acc,{tiles,foils,why}];
+};
+const night={id:"door",lang:"fr",t:"Devant la boîte",en:"How we all got into the club",
+ set:"Yesterday at the club. Set the scene, quote Steve, then invite a friend for tomorrow.",
+ note:"Use the present for the Steve everyone knows. Jump back to the door, then bring the listener into the plan.",
+ cues:["Yesterday · Jess & Steve","Queue · already waiting","Classic Steve","Straight to the bouncer","His exact words","How they knew each other","All of us · straight in","Tomorrow · invite me"],
+ twist:"Your friend asks, « Et si le videur vous avait dit non ? » Make up a different ending.",
+ l:[
+ phrase("Yesterday I went clubbing with Jess and Steve.","Hier,|je suis allé|en boîte|avec Jess et Steve.",["j'irai","j'allais aller"],"Je suis allé moves the story forward.","hier (je suis allé|je suis sorti) en (boîte|club) avec jess et steve"),
+ phrase("We’d already been queuing for twenty minutes.","Ça faisait|déjà vingt minutes|qu'on|faisait la queue.",["ça fera","qu'on fera"],"Ça faisait … que + imparfait looks back at an action still in progress.","(ça faisait déjà vingt minutes qu'on faisait la queue|on faisait déjà la queue depuis vingt minutes)"),
+ phrase("But you know Steve, he knows everyone.","Mais tu connais Steve,|il connaît|tout le monde.",["il connaissait","tu connais"],"This is still true of Steve, so slip into the present.","(mais |)tu (connais steve|le connais steve) il connaît tout le monde"),
+ phrase("So he walked straight up to the bouncer.","Du coup,|il est allé|directement|voir le videur.",["il ira","je suis allé"],"Aller voir quelqu’un is an easy way to say you went up to someone.","(du coup|alors|donc) il est allé (direct|directement) voir le videur"),
+ phrase("And he goes, “Hey man, how’s it going? Long time no see!”","Et là,|il lui fait :|« Eh mec,|ça va ?|Ça fait un bail ! »",["il me fait","ça faisait un bail"],"Il lui fait is a very spoken way to bring a quote to life.","(et là|là) il lui (fait|dit) (eh|hé|salut|yo) (mec|mon pote) (ça va|comment ça va) ça fait un bail"),
+ phrase("He’d never told me they’d worked together.","Il ne m'avait|jamais dit|qu'ils avaient|travaillé ensemble.",["qu'ils allaient","je ne lui avais"],"Both the work and the missing explanation go back before the encounter.","il (ne |)m'avait jamais dit qu'ils avaient (travaillé|bossé) ensemble"),
+ phrase("Anyway, the bouncer let us all in right away.","Bref,|le videur|nous a tous|laissés entrer|tout de suite.",["nous a tout","nous laissera tous"],"Nous is the group. Tous makes it clear that everyone got in. You may also see laissé before an infinitive.","(bref|du coup|et là) (le videur|il) nous a tous (laissés|laissé|fait) (entrer|rentrer) (tout de suite|direct|directement)"),
+ phrase("I’m going back tomorrow. Feel like coming with me?","J'y retourne|demain.|Ça te dit|de venir avec moi ?",["j'en reviens","ça lui dit"],"Y replaces the club. Ça te dit de… ? is a casual invitation.","(j'y retourne|j'y retournerai|je vais y retourner) demain (ça te dit de venir avec moi|tu veux venir avec moi|si tu veux venir|si ça te dit)")], f:[]};
+ROUNDS.unshift(night);
+const flightQuote=ROUNDS.find(r=>r.id==="f1");
+flightQuote.cues=["The other day · no idea","My message?","Never got it","What should I do?","Send it again · tomorrow","Lost my temper"];
+flightQuote.twist="Now she finds the message. Quote her apology, then tell a friend what she said.";
+const pairs=(r,rows)=>{
+ const cards=rows.map(([direct,report,why,dFoils,rFoils,acc],i)=>{
+  const a=direct.replace(/\|/g," "),b=report.replace(/\|/g," ");
+  const forward=phrase(a,report,rFoils,why,acc),back=phrase(b,direct,dFoils,why);
+  if(r===flightQuote)r.l[i][3]=forward[3];
+  return [forward,back];
+ });
+ r.f=cards.flatMap((c,i)=>[c[i%2]]).concat(cards.map((c,i)=>c[1-i%2]));
+ r.pairCount=cards.length;
+};
+pairs(flightQuote,[
+ ["L'autre jour,|elle m'a dit :|« Je n'avais|aucune idée|de ce dont|tu parlais. »","L'autre jour,|elle m'a dit|qu'elle n'avait|aucune idée|de ce dont|je parlais.","Her je becomes elle and her tu becomes je. Both verbs stay in the imparfait. Parler de gives you ce dont.",["je parlais","de ce que"],["tu parlais","de ce que"]],
+ ["Je lui ai demandé :|« Tu as lu|mon message ? »","Je lui ai demandé|si elle|avait lu|mon message.","A yes/no question takes si. The reading happened before the question, so as lu becomes avait lu.",["elle a lu","ton message"],["qu'elle","aurait lu"]],
+ ["Elle m'a répondu :|« Je ne l'ai|jamais reçu. »","Elle m'a répondu|qu'elle ne l'avait|jamais reçu.","The message stays l’. The speaker changes from je to elle. Keep jamais between the auxiliary and reçu.",["tu ne l'as","je lui ai répondu"],["que je ne l'avais","je lui ai répondu"],flightQuote.l[2][2]],
+ ["Je lui ai demandé :|« Qu'est-ce que|tu veux|que je fasse ? »","Je lui ai demandé|ce qu'elle|voulait|que je fasse.","Qu’est-ce que becomes ce que. Veux shifts to voulait, and the subjunctive fasse stays.",["ce que","que je fais"],["si elle","que je fais"]],
+ ["Elle m'a dit :|« Renvoie-le-moi|demain. »","Elle m'a dit|de le lui|renvoyer|le lendemain.","The order takes de + infinitive. Le is the message and lui is her. Demain is now le lendemain.",["renvoie-le-lui","le lendemain"],["de lui le","demain"],flightQuote.l[4][2]],
+ ["Je me suis énervé|et je lui ai dit :|« Va-t'en ! »","Je me suis énervé|et je lui ai dit|de s'en aller.","An order becomes de + infinitive. She’s the one leaving, so t’en becomes s’en.",["allez-vous-en","et elle m'a dit"],["de m'en aller","de t'en aller"],flightQuote.l[5][2]]
+]);
+pairs(night,[
+ ["Steve lui a demandé :|« Tu vas bien ? »","Steve lui a demandé|s'il allait bien.","Turn the yes/no question into si + il. Vas shifts to allait.",["il va bien","Steve m'a demandé"],["qu'il allait bien","si j'allais bien"]],
+ ["Le videur a demandé à Steve :|« Vous êtes|combien ? »","Le videur a demandé à Steve|combien|ils étaient.","Vous means Steve’s whole group. Keep combien, without adding si.",["ils sont","nous sommes"],["si","vous étiez"]],
+ ["Steve lui a dit :|« On a travaillé|ensemble. »","Steve lui a dit|qu'ils avaient travaillé|ensemble.","The two of them worked together before the conversation. On becomes ils here.",["on va travailler","tu as travaillé"],["qu'on travaillerait","s'ils avaient travaillé"]],
+ ["Le videur nous a dit :|« Suivez-moi ! »","Le videur nous a dit|de le suivre.","Suivre takes a direct object. The bouncer’s moi becomes le.",["suis-moi","suivez-nous"],["de lui suivre","de nous suivre"]],
+ ["Jess m'a demandé :|« Tu y retourneras|demain ? »","Jess m'a demandé|si j'y retournerais|le lendemain.","Report this a few days later. Future from a past viewpoint uses the conditional. Y still means the club.",["j'y retournerai","le lendemain"],["si j'y étais retourné","demain"]],
+ ["Je lui ai dit :|« J'y retournerai|si tu viens. »","Je lui ai dit|que j'y retournerais|si elle venait.","The plan changes from future to conditional. The condition changes from si tu viens to si elle venait.",["si tu viendrais","tu y retourneras"],["si elle viendrait","que j'y étais retourné"]]
+]);
 FR_TOPICS.unshift({id:"quotes",name:"Flip the quote",sub:"« … » ↔ il m'a dit que …"});
 JA_TOPICS.unshift({id:"switch",name:"Switch it",sub:"Same sentence, new time or tone"});
 for(const r of ROUNDS){ const L=r.lang, ja=L==="ja", add=(id,en,a,acc,x)=>{ if(ja) jaLearn(a); const plain=ja?a.replace(/\[[^\]]*\]/g,""):a;
     addItem(Object.assign({id,lang:L,en,plain,ans:ja?a:null,acc:acc?[acc,ja?jaClean(a.replace(FURI,"$2")):a]:[ja?jaClean(a.replace(FURI,"$2")):a],round:r.id},x)); };
-  r.l.forEach((l,k)=>add(`${L}.r.${r.id}.${k}`,l[0],l[1],l[2],{conv:"r."+r.id,ctx:ja?(/casual/i.test(r.set)?"Casual · with a friend":"Polite"):"",hint:ja?"Starts with "+l[1].replace(FURI,"$2").slice(0,4)+"…":"Starts with “"+l[1].split(/\s+/).slice(0,3).join(" ").replace(/[,:]$/,"")+"…”"}));
-  r.f.forEach((l,k)=>add(`${L}.q.${r.id}.${k}`,l[0],l[1],l[2],{topic:ja?"switch":"quotes",flip:true,ctx:ja?"Switch it · "+(/casual/.test(l[0])||!/(です|ます|ません|でした|ました|ますか|ですか)[。？]?$/.test(l[1].replace(FURI,"$2"))?"casual":"polite"):/«/.test(l[0])?"Report it · no quotes":"Quote the exact words",hint:ja?"":/«/.test(l[0])?"Move the tense back, and change who je / tu / mon are.":"What did the person really say, at that moment?"})); }
+  r.l.forEach((l,k)=>add(`${L}.r.${r.id}.${k}`,l[0],l[1],l[2],{...l[3],conv:"r."+r.id,ctx:l[3]?(r.id==="f1"?"Report the quote · past frame":"Tell it to a friend"):ja?(/casual/i.test(r.set)?"Casual · with a friend":"Polite"):"",hint:ja?"Starts with "+l[1].replace(FURI,"$2").slice(0,4)+"…":"Starts with “"+l[1].split(/\s+/).slice(0,3).join(" ").replace(/[,:]$/,"")+"…”"}));
+  r.f.forEach((l,k)=>add(`${L}.q.${r.id}.${k}`,l[0],l[1],l[2],{...l[3],topic:ja?"switch":"quotes",flip:true,ctx:ja?"Switch it · "+(/casual/.test(l[0])||!/(です|ます|ません|でした|ました|ますか|ですか)[。？]?$/.test(l[1].replace(FURI,"$2"))?"casual":"polite"):/«/.test(l[0])?"Report it · no quotes":"Turn it back into a direct quote",hint:l[3]?l[3].why:ja?"":/«/.test(l[0])?"Check the time frame and who je, tu and mon refer to.":"What did the person really say, at that moment?"})); }
 
 const viewOf=id=>{ const s=document.createElement("section"); s.id=id; s.hidden=true; $("vDone").after(s); return s; };
 const TELL=(()=>{
@@ -2696,7 +2842,8 @@ const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"), wor
 const quiet=()=>{ clearInterval(clock); clock=null; if("speechSynthesis" in window) speechSynthesis.cancel(); };
 const head=(back,title,sub)=>`<div class="rhead"><button class="iconbtn" data-tb="${back}" aria-label="Back">‹</button><div><b>${title}</b><small>${sub}</small></div></div>`;
 function home(L){ if(L==="id") return ""; const r=next(L), n=of(L).filter(x=>D().done[x.id]).length;
-  if(L==="fr") return `<div class="thero"><div class="tm"><span>Tell the story</span><span>${n} / ${of(L).length} told</span></div><h1 lang="fr">${esc(r.t)}</h1><p>${esc(r.set)}</p><button class="primary" data-tell="${r.id}">Start →</button><button class="alt" data-tell="list">All stories</button></div>
+  if(L==="fr") return `<div class="thero"><div class="tm"><span>Tell the story</span><span>${n} / ${of(L).length} practised</span></div><h1 lang="fr">${esc(r.t)}</h1><p>${esc(r.set)}</p><button class="primary" data-tell="${r.id}">Start →</button><button class="alt" data-tell="list">All stories</button></div>
+   ${r.id==="f1"?`<button class="trow" data-tell="door"><b>Devant la boîte</b><small>Retell the night out with Jess and Steve</small><span class="cnt">→</span></button>`:`<button class="trow" data-tell="f1"><b>What did she say?</b><small>Flight Practice · 6 quotes, both ways</small><span class="cnt">→</span></button>`}
    <div class="modes"><button class="mode" data-tell="flips"><span class="k">« » ↔ que</span><b>Flip the quote</b><small>Direct to reported, and back</small></button><button class="mode" data-tell="phrases"><span class="k">du coup…</span><b>Fast phrases</b><small>The glue that keeps a story moving</small></button></div>`;
   return `<div class="modes"><button class="mode" data-tell="speed"><span class="k" lang="ja">割って 割った</span><b>Speed</b><small>Conjugate fast, any word</small></button><button class="mode" data-tell="list"><span class="k" lang="ja">実際に</span><b>Real situations</b><small>${n} / ${of(L).length} · six lines each</small></button></div>`; }
 function list(){ const L=ST.lang; quiet(); show("tell"); const row=r=>`<button class="trow" data-tell="${r.id}"><b lang="${L}">${txt(r.t,L)}</b><small>${esc(r.en)}</small><span class="cnt">${D().best[r.id]?mmss(D().best[r.id]):D().done[r.id]?"✓":"›"}</span></button>`;
@@ -2706,28 +2853,39 @@ function list(){ const L=ST.lang; quiet(); show("tell"); const row=r=>`<button c
    (L==="fr"&&STORIES.some(s=>s.lang==="fr")?`<button class="link" data-read="list">Short texts to read</button>`:""); }
 function open(id){ R=get(id); if(!R) return list(); quiet(); show("tell"); const L=R.lang, b=D().best[id];
   V.innerHTML=head("list",`<span lang="${L}">${txt(R.t,L)}</span>`,esc(R.en))+`<p class="rset">${esc(R.set)}</p><p class="rnote">${txt(R.note,L)}</p>
-   <button class="primary big tbtn" data-tb="line">Line by line<small>${R.l.length} lines · check each one</small></button>
+   <button class="primary big tbtn" data-tb="line">${id==="f1"?"Report the quotes":"Line by line"}<small>${R.l.length} lines · check each one</small></button>
+   ${R.cues?`<button class="secondary big tbtn" data-tb="cues">Retell from clues<small>Keep the story moving in your own words</small></button>`:""}
    <button class="secondary big tbtn" data-tb="go">Tell it in one go<small>${b?"Last time "+mmss(b):"English only, against the clock"}</small></button>
-   ${R.f.length?`<button class="secondary big tbtn" data-tb="flip">${L==="fr"?"Flip the quotes":"Switch it"}<small>${R.f.length} quick ones from this ${L==="fr"?"story":"scene"}</small></button>`:""}
+   ${R.pairCount?`<button class="secondary big tbtn" data-tb="flip">Flip ${R.pairCount} quotes<small>Direct ↔ reported · retell days later</small></button><button class="link" data-tb="reverse">Same ${R.pairCount} · opposite direction</button>`:R.f.length?`<button class="secondary big tbtn" data-tb="flip">${L==="fr"?"Flip the quotes":"Switch it"}<small>${R.f.length} quick ones from this ${L==="fr"?"story":"scene"}</small></button>`:""}
    <button class="link" data-tb="hear">Listen to the whole thing</button>`; }
 function session(items,mode,topic){ if(!items.length) return; const L=items[0].lang; quiet(); S={L,mode,topic,conv:null,q:items.map(it=>({it,req:0})),i:0,n:0,ok:0,miss:0,missed:[]}; show("practice"); renderItem(); }
 function line(id){ const r=get(id); if(!r) return list(); R=r; ST.P[r.lang].last={mode:"round",topic:id}; save(); session(itemsOf(r,"l"),"round",id); }
-function finish(){ const r=get(S.topic); D().done[r.id]=Date.now(); save(); show("done"); $("dTitle").textContent="Now all of it";
-  $("dSum").innerHTML=`<b>${S.q.filter(e=>!e.req&&e.graded&&!e.missed).length} / ${r.l.length}</b> right first time. Put the lines together and tell it like it happened.`; $("dAgain").textContent="Tell it in one go"; }
-function go(){ const r=R, L=r.lang; quiet(); show("tell"); lastT=0;
-  V.innerHTML=head("round",`<span lang="${L}">${txt(r.t,L)}</span>`,"The whole thing, no stopping")+`<div class="tclock" id="tClock">0:00</div><p class="tsum" id="tSum">${D().best[r.id]?"Last time "+mmss(D().best[r.id]):"Tap a line if you're stuck."}</p>
-   <div class="card" style="padding:6px 18px" id="tLines">${r.l.map((l,i)=>`<button class="tline" data-tl="${i}"><i>${i+1}</i><span>${esc(l[0])}<em lang="${L}" hidden>${txt(l[1],L)}</em></span></button>`).join("")}</div>
+function finish(){
+ const r=get(S.topic),flip=S.mode==="flip",cards=S.q.filter(e=>!e.req),n=cards.filter(e=>e.graded).length,ok=cards.filter(e=>e.graded&&!e.missed&&!e.peek).length;
+ S.unfinished=n!==cards.length;
+ if(!flip&&!S.unfinished)D().done[r.id]=Date.now();
+ save(); show("done");
+ $("dTitle").textContent=S.unfinished?"Set incomplete":flip?"Switch complete":"Now tell the story";
+ $("dSum").innerHTML='<b>'+ok+' / '+cards.length+'</b> first try without hints'+(cards.some(e=>e.easy)?' · with choices':'')+
+ (S.unfinished?'<br>'+ (cards.length-n)+' skipped · try the set again':flip?'<br>Now put those lines back into the scene.':r.cues?'<br>Use the clues, then change one detail.':'<br>Put the lines together in your own words.');
+ $("dAgain").textContent=S.unfinished||flip?"Back to the story":r.cues?"Retell from clues":"Tell it in one go";
+}
+
+function go(clues=false){ const r=R, L=r.lang; quiet(); show("tell"); lastT=0;
+  V.innerHTML=head("round",`<span lang="${L}">${txt(r.t,L)}</span>`,clues?(ST.silent?"Think it through · tap for a model":"Use the clues · tap for a model"):ST.silent?"Retell it in your head":"The whole thing, no stopping")+`<div class="tclock" id="tClock">0:00</div><p class="tsum" id="tSum">${D().best[r.id]?"Last time "+mmss(D().best[r.id]):"Tap a line if you're stuck."}</p>
+   <div class="card" style="padding:6px 18px" id="tLines">${r.l.map((l,i)=>`<button class="tline" data-tl="${i}"><i>${i+1}</i><span>${esc(clues?r.cues[i]:l[0])}<em lang="${L}" hidden>${txt(l[1],L)}</em></span></button>`).join("")}</div>
+   ${clues?`<p class="onePrompt"><b>Change the ending</b><br>${esc(r.twist)}</p>`:""}
    <div class="tstick"><button class="primary" id="tRun" data-tb="run">Start</button></div>`; }
 function run(){ const b=$("tRun"); if(clock){ quiet(); lastT=(Date.now()-t0)/1000; D().best[R.id]=Math.round(lastT); D().done[R.id]=Date.now(); save();
     $("tClock").textContent=mmss(lastT); const peek=V.querySelectorAll("em:not([hidden])").length, wpm=Math.round(words(R)/lastT*60);
-    $("tSum").textContent=(R.lang==="fr"&&wpm<400?`About ${wpm} words a minute. `:"")+(peek?`You checked ${peek} line${peek>1?"s":""}.`:"No peeking.")+" Compare below, then go again.";
+    $("tSum").textContent=(!ST.silent&&!R.cues&&R.lang==="fr"&&wpm<400?`About ${wpm} words a minute. `:"")+(peek?`You checked ${peek} line${peek>1?"s":""}.`:"No peeking.")+" Compare below, then go again.";
     V.querySelectorAll("em").forEach(e=>e.hidden=false); b.textContent="Again"; return; }
   V.querySelectorAll("em").forEach(e=>e.hidden=true); t0=Date.now(); $("tSum").textContent="Go. Tap a line if you're stuck."; b.textContent="Done"; window.scrollTo({top:0,behavior:"smooth"});
   clock=setInterval(()=>{ const c=$("tClock"); if(!c||document.body.dataset.view!=="tell") return quiet(); c.textContent=mmss((Date.now()-t0)/1000); },250); }
 document.addEventListener("click",ev=>{ const b=ev.target.closest("[data-tell]"); if(!b) return; const v=b.dataset.tell; if(v==="list") return list(); if(v==="flips") return startSession("fr","drill","quotes"); if(v==="phrases") return SPEED.phrases(); if(v==="speed") return SPEED.menu(); open(v); });
 V.onclick=ev=>{ const l=ev.target.closest(".tline"); if(l){ const e=l.querySelector("em"); e.hidden=!e.hidden; return; } const b=ev.target.closest("[data-tb]"); if(!b) return; const v=b.dataset.tb;
-  if(v==="home"){ quiet(); show("home"); } else if(v==="list") list(); else if(v==="round") open(R.id); else if(v==="line") line(R.id); else if(v==="go") go(); else if(v==="run") run(); else if(v==="flip") session(shuffle(itemsOf(R,"f")),"drill",R.lang==="fr"?"quotes":"switch"); else if(v==="hear") say(R.l.map(l=>l[1]).join(" "),R.lang); };
-return {home,list,open,line,finish,go:()=>{ R=get(S.topic); go(); },name:id=>{ const r=get(id); return r?r.t.replace(/\[[^\]]*\]/g,""):"Story"; },quiet};
+  if(v==="home"){ quiet(); show("home"); } else if(v==="list") list(); else if(v==="round") open(R.id); else if(v==="line") line(R.id); else if(v==="go") go(); else if(v==="run") run(); else if(v==="cues")go(true); else if(v==="flip"||v==="reverse"){const cards=itemsOf(R,"f"),n=R.pairCount||cards.length;session(R.pairCount?(v==="reverse"?cards.slice(n):cards.slice(0,n)):shuffle(cards),"flip",R.id);}  else if(v==="hear") say(R.l.map(l=>l[1]).join(" "),R.lang); };
+return {home,list,open,line,finish,go:()=>{ R=get(S.topic); go(!!R.cues); },name:id=>{ const r=get(id); return r?r.t.replace(/\[[^\]]*\]/g,""):"Story"; },quiet};
 })();
 
 const SPEED=(()=>{
@@ -2757,13 +2915,13 @@ function card(v,k){ const f=forms(v), right=f[k], q=(v.k==="a"?ACUE:CUE)[k]; if(
 const covered=()=>JP.course.filter(c=>(ST.P.ja.journey||{})[c.ch]).map(c=>c.v), today=()=>{ const p=ST.P.ja.journey||{}; return JP.course.find(c=>!p[c.ch])||JP.course[0]; };
 function deck(vs,keys,n){ let a=[]; const pools=shuffle(vs.slice()); for(let r=0;a.length<n&&r<20;r++) for(const v of pools){ const ks=Object.keys(forms(v)).filter(k=>!keys||keys.includes(k)); if(!ks.length) continue; const c=card(v,ks[Math.floor(Math.random()*ks.length)]); if(c&&!a.some(x=>x.v===v&&x.k===c.k)) a.push(c); if(a.length>=n) break; } return a; }
 let G=null;
-const howOf=L=>C().how[L]||(L==="ja"&&ST.silent?"tap":"say");
+const howOf=L=>C().how[L]||(ST.silent?"tap":"say");
 function begin(cards,o){ if(!cards.length) return toast("Nothing to drill there yet."); G=Object.assign({q:cards.map(c=>({c})),i:0,ok:0,n:0,times:[],bad:new Map()},o); if("speechSynthesis" in window) speechSynthesis.cancel(); show("speed"); draw(); }
 function draw(){ const e=G.q[G.i], c=e.c, how=howOf(G.L); G.open=false; G.t0=performance.now(); G.busy=false;
   const face=c.ja?`<div class="sw" lang="ja">${ruby(c.word)}</div><div class="sm">${esc(c.mean)}</div><div class="sc">${esc(c.cue)}</div><span class="st">${esc(c.tag)}</span>`:`<div class="sc">${esc(c.cue)}</div>`;
   V.innerHTML=`<div class="pbar"><button class="iconbtn" data-x="out" aria-label="Back">‹</button><div class="ptitle"><b>${esc(G.title)}</b></div><div class="pprog">${G.i+1} / ${G.q.length}</div></div><div class="bar"><i style="width:${G.i/G.q.length*100}%"></i></div>
-   <div class="card spw${c.ja?"":" fr"}">${face}</div>`+(how==="tap"?`<div class="spg${c.ja?"":" one"}">${(e.o=e.o||c.opts()).map((x,i)=>`<button class="choice" lang="${G.L}" data-o="${i}">${c.ja?ruby(x):esc(x)}</button>`).join("")}</div>`:`<div id="spR"><button class="primary spshow" data-x="show">Say it, then tap</button></div>`)+
-   `<div class="spt" id="spT"></div><div class="silBtns"><div class="how"><button data-h="tap" aria-pressed="${how==="tap"}">Tap</button><button data-h="say" aria-pressed="${how==="say"}">Say it</button></div></div>`; }
+   <div class="card spw${c.ja?"":" fr"}">${face}</div>`+(how==="tap"?`<div class="spg${c.ja?"":" one"}">${(e.o=e.o||c.opts()).map((x,i)=>`<button class="choice" lang="${G.L}" data-o="${i}">${c.ja?ruby(x):esc(x)}</button>`).join("")}</div>`:`<div id="spR"><button class="primary spshow" data-x="show">${ST.silent?"Think it, then check":"Say it, then tap"}</button></div>`)+
+   `<div class="spt" id="spT"></div><div class="silBtns"><div class="how"><button data-h="tap" aria-pressed="${how==="tap"}">Tap</button><button data-h="say" aria-pressed="${how==="say"}">${ST.silent?"Recall":"Say it"}</button></div></div>`; }
 function mark(ok){ const e=G.q[G.i], c=e.c, t=(performance.now()-G.t0)/1000; if(!e.again){ G.n++; if(ok){ G.ok++; G.times.push(Math.min(t,20)); } }
   if(c.id){ const r=recOf("ja",c.id); if(!ok){ const x=rec("ja",c.id); x.seen++; x.miss++; x.b=0; x.due=Date.now(); } else if(r&&r.seen){ r.ok++; r.seen++; if(r.due<=Date.now()){ r.b=Math.max(1,Math.min(r.b+1,3)); r.due=Date.now()+[0,1,3,7][r.b]*864e5; } } }
   if(!ok){ G.bad.set((c.word||"")+c.cue+c.tag,c); if((e.again||0)<2) G.q.splice(Math.min(G.q.length,G.i+4),0,{c,again:(e.again||0)+1}); } save(); return t; }
@@ -2779,7 +2937,7 @@ function todayRun(j){ const v=JP.course[j].v, own=shuffle(Object.keys(forms(v)))
 const setOf=k=>k==="today"?[today().v]:k==="mine"?covered():k==="adj"?JP.words.a:JP.words.v;
 function menu(){ const c=C(); const n=covered().length; let w=c.words||(n>=3?"mine":"today"); if(w==="mine"&&!n) w="today"; c.words=w; show("speed"); G=null;
   const chip=(k,l,on,g)=>`<button data-${g}="${k}" aria-pressed="${on}">${l}</button>`;
-  V.innerHTML=`<div class="rhead"><button class="iconbtn" data-x="out" aria-label="Back">‹</button><div><b>Speed</b><small>One word, one meaning, say the form</small></div></div><h3>Words</h3><div class="chips">${chip("today","Today: "+pl(today().v.w),w==="today","w")}${n?chip("mine","My words so far · "+n,w==="mine","w"):""}${chip("all","All verbs",w==="all","w")}${chip("adj","Adjectives",w==="adj","w")}</div>
+  V.innerHTML=`<div class="rhead"><button class="iconbtn" data-x="out" aria-label="Back">‹</button><div><b>Speed</b><small>One word, one meaning, find the form</small></div></div><h3>Words</h3><div class="chips">${chip("today","Today: "+pl(today().v.w),w==="today","w")}${n?chip("mine","My words so far · "+n,w==="mine","w"):""}${chip("all","All verbs",w==="all","w")}${chip("adj","Adjectives",w==="adj","w")}</div>
    <h3>Forms</h3><div class="chips">${Object.entries(GROUPS).filter(([k])=>w!=="adj"||!["can","iff"].includes(k)).map(([k,g])=>chip(k,g[0],c.forms===k,"f")).join("")}</div><button class="primary" style="width:100%;padding:18px" data-x="start">Start · 20 fast ones →</button>`; }
 function start(){ const c=C(), g=GROUPS[c.forms]||GROUPS.all, vs=setOf(c.words), cs=deck(vs,g[1],20); begin(cs,{L:"ja",title:"Speed · "+g[0],key:c.words+"."+c.forms,again:start}); }
 function phrases(){ const all=PHRASES.flatMap(g=>g.c.map(([en,fr])=>({ja:false,cue:en,tag:"",right:fr,opts:()=>shuffle([fr,...shuffle(g.c.filter(x=>x[1]!==fr)).slice(0,3).map(x=>x[1])])}))); begin(shuffle(all).slice(0,20),{L:"fr",title:"Fast phrases",key:"phrases",again:phrases}); }
@@ -2808,7 +2966,7 @@ let T=null;   // what is on screen: {kind:"tiles"|"choice"|"type", ...}
 
 /* ---------- Japanese sentences → tiles that keep their readings ---------- */
 function units(ans){ const o=[]; const re=/([㐀-䶿一-鿿々豈-﫿]+)\[([^\]]+)\]|([\s\S])/gu; let m; while((m=re.exec(ans))) o.push(m[1]?{s:m[1],a:m[0]}:{s:m[3],a:m[3]}); return o.filter(u=>u.s.trim()); }
-function jaTiles(it){ const us=units(it.ans||it.plain), all=us.map(u=>u.s).join("");
+function jaTiles(it){ if(it.tiles)return it.tiles.slice(); const us=units(it.ans||it.plain), all=us.map(u=>u.s).join("");
   let cut=TILES.get(all);
   if(!cut){ // a sentence added later: fall back to the browser's own word splitter
     try{ cut=[...new Intl.Segmenter("ja",{granularity:"word"}).segment(all)].map(x=>x.segment).reduce((o,w)=>{ if(o.length&&/^([、。！？ぁ-ん]{1,2}|ました|ません|です|ます)$/.test(w)&&!/^[をにがはでともへ]$/.test(w)) o[o.length-1]+=w; else o.push(w); return o; },[]); }catch(e){ cut=[all]; } }
@@ -2816,7 +2974,7 @@ function jaTiles(it){ const us=units(it.ans||it.plain), all=us.map(u=>u.s).join(
   for(const c of cut){ need+=c.length; while(k<us.length&&len<need){ buf+=us[k].a; len+=us[k].s.length; k++; } if(len===need){ out.push(buf); buf=""; } }
   if(buf) out.push(buf); return out; }
 const PARTS=["を","に","で","が"];
-function jaDecoys(it,tiles){ const have=new Set(tiles.map(t=>nude(plainOf(t)))), txt=it.plain, out=[];
+function jaDecoys(it,tiles){ if(it.foils)return it.foils.slice(); const have=new Set(tiles.map(t=>nude(plainOf(t)))), txt=it.plain, out=[];
   const either=/たい|好き|欲し|でき|分か|え(る|ます|ない|ません|た)|れ(る|ます|ない|ません)|せ(る|ます|ない|ません)/.test(txt);
   let ps=PARTS.filter(p=>!have.has(p)); if(either) ps=ps.filter(p=>!(p==="を"&&have.has("が"))&&!(p==="が"&&have.has("を")));
   if(tiles.some(t=>PARTS.includes(plainOf(t)))&&ps.length) out.push(pick(ps,1)[0]);
@@ -2854,10 +3012,10 @@ function replyChoices(it){ // short replies: pick the one that answers
 /* ---------- French and Indonesian tiles ---------- */
 const DECOY={fr:[["le","la","les","lui","leur"],["y","en"],["à","de"],["au","du"],["des","aux"],["dont","que","qui"],["ai","suis"],["a","est"],["aurais","serais"],["avais","étais"],["me","te"],["mon","ton"]],
   id:[["sudah","belum"],["udah","belum"],["nggak","bukan"],["mau","bisa"],["di","ke"],["ini","itu"],["besok","kemarin"],["aku","kamu"],["sama","buat"],["lagi","masih"]]};
-function wTiles(it){ const L=it.lang; let s=it.plain.replace(/’/g,"'").replace(/\s+([?!:;])/g,"$1"); const f=s.match(/^[^\s']+/)[0];
+function wTiles(it){ if(it.tiles)return it.tiles.slice(); const L=it.lang; let s=it.plain.replace(/’/g,"'").replace(/\s+([?!:;])/g,"$1"); const f=s.match(/^[^\s']+/)[0];
   if(!new RegExp("\\b"+nude(f)+"\\b").test(it.en)&&!/^(Luc|Laurie|Rob|Bali|Paris)$/.test(nude(f))) s=s[0].toLowerCase()+s.slice(1);
   return s.replace(/([.!?])\s+(\S)/g,(m,a,b)=>a+" "+b).split(/\s+/).flatMap(w=>L==="fr"?w.replace(/^((?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu)')(?=.)/i,"$1 ").split(" "):[w]).map(w=>w.replace(/[.,!?;:«»“”]+/g,"")).filter(w=>w&&w!=="-"); }
-function wDecoys(it,tiles){ const have=new Set(tiles.map(t=>t.toLowerCase())), out=[]; const ok=w=>!have.has(w)&&!out.includes(w);
+function wDecoys(it,tiles){ if(it.foils)return it.foils.slice(); const have=new Set(tiles.map(t=>t.toLowerCase())), out=[]; const ok=w=>!have.has(w)&&!out.includes(w);
   const swapOk=w=>{ // never offer a word that would also be accepted in that place
     return !tiles.some((t,i)=>judge(it,[...tiles.slice(0,i),w,...tiles.slice(i+1)].join(" ").replace(/' /g,"'")).st==="ok"); };
   for(const g of shuffle(DECOY[it.lang].slice())) if(g.some(w=>have.has(w))) for(const w of shuffle(g.slice())) if(ok(w)&&swapOk(w)){ out.push(w); break; }
@@ -2875,6 +3033,10 @@ const loose=r=>r.toLowerCase().replace(/[āâ]/g,"a").replace(/[īî]/g,"i").rep
   .replace(/tch/g,"cch").replace(/([sc]?)ha/g,(m,c)=>c?m:"wa").replace(/([sc]?)he/g,(m,c)=>c?m:"e").replace(/wo/g,"o").replace(/o[ou]+/g,"o").replace(/uu+/g,"u").replace(/nn/g,"n").replace(/m([bp])/g,"n$1");
 function toRomaji(k){ let o="",dbl=false; for(let i=0;i<k.length;i++){ if(k[i]==="っ"){dbl=true;continue} if(k[i]==="ー") continue; let r=K2R[k.slice(i,i+2)]; if(r) i++; else r=K2R[k[i]]||""; o+=(dbl&&r?r[0]:"")+r; dbl=false; } return loose(o); }
 function judgeSilent(it,text){
+  if(it.lang==="fr"&&it.tiles){
+    const right=[it.plain,...compile(it).raw].some(x=>bare(x)===bare(text));
+    return right?{st:"ok",key:bare(text)}:{st:"retry",key:bare(text),msg:"Compare the wording with this version.",exp:it.plain};
+  }
   if(it.lang==="ja"&&/^[\sa-zāīūēōâîûêô'’.,!?-]+$/i.test(text)){ const r=loose(text), m=it.meet;
     if(!m){ const hit=compile(it).list.find(a=>toRomaji(a)===r); if(hit) return {st:"ok",key:hit};
       let best=null; for(const a of compile(it).list){ const d=lev(toRomaji(a),r); if(!best||d<best.d) best={d,a}; }
@@ -2896,30 +3058,31 @@ const isForm=it=>!!it.key||/^ja\.jp\.extra\.[^.]+\.(?!reply$)[a-z]+$/.test(it.id
 /* ---------- the answer area ---------- */
 const area=document.createElement("div"); area.id="silArea"; area.hidden=true; $("pCard").after(area);
 const sw=document.createElement("button"); sw.id="pSil"; $("pProg").after(sw);
-const HOW=L=>(ST.how||(ST.how={}))[L]||(L==="fr"?"whisper":"tap");
+const HOW=L=>(ST.how||(ST.how={}))[L]||"tap";
 const kindOf=it=>{ const h=HOW(it.lang); if(h!=="tap") return h;
-  if(it.lang!=="ja") return "tiles"; if(it.meet) return "choice"; if(isForm(it)||it.id.includes(".read.")) return "choice"; return jaTiles(it).length>2?"tiles":"choice"; };
-function render(it){ document.body.dataset.silent=on()?"1":""; sw.textContent=on()?"Speak":"Silent"; sw.setAttribute("aria-label",on()?"Switch to speaking":"Switch to silent practice");
-  $("aShow").hidden=on()&&HOW(it.lang)==="whisper"; if(it.flip&&it.lang==="ja") $("pText").innerHTML=ruby(it.en); if(!on()&&S.mode==="round") $("manualjp").hidden=false;
+  if(it.lang!=="ja") return "tiles"; if(S.opts?.focus&&!isForm(it))return jaTiles(it).length>1?"tiles":"choice"; if(it.meet) return "choice"; if(isForm(it)||it.id.includes(".read.")) return "choice"; return jaTiles(it).length>2?"tiles":"choice"; };
+function render(it){ $("fbDetails").hidden=false;$("fbDetails").querySelector("span").textContent=on()?"You wrote":"Heard"; document.body.dataset.silent=on()?"1":""; sw.textContent=on()?"Speak":"Silent"; sw.setAttribute("aria-label",on()?"Switch to speaking":"Switch to silent practice");
+  $("aShow").hidden=on()&&HOW(it.lang)==="whisper"; if(it.flip&&it.lang==="ja") $("pText").innerHTML=ruby(it.en); if(!on()&&["round","flip"].includes(S.mode)) $("manualjp").hidden=false;
   area.hidden=!on(); T=null; if(!on()) return; const e=cur(); let kind=kindOf(it), html="";
   if(kind==="choice"){ let opts=null, right=it.ans, en=false;
     if(it.id.includes(".read.")){ const c=readChoices(it); if(c){ opts=c.opts; right=c.right; en=true; } }
-    else if(isForm(it)) opts=formChoices(it);
+    else if(S.opts?.focus&&!isForm(it)){const f=JP.course[S.opts.lesson].v.f;opts=shuffle([f.ta,f.te,f.neg,f.pastneg,f.pol,f.pastpol].filter(o=>judge(it,plainOf(o)).st!=="ok")).slice(0,3);}
+    else if(isForm(it)) opts=S.opts?.focus?["te","ta","neg","pastneg"].map(k=>JP.course[S.opts.lesson].v.f[k]).filter(s=>s!==it.ans):formChoices(it);
     if(!opts||opts.length<2){ en=false; right=it.ans; opts=isForm(it)?[]:replyChoices(it); }
     if(opts.length<2) kind="type"; else { T={kind,right,en,opts:shuffle([right,...opts])};
       html=T.opts.map((o,i)=>`<button class="choice${en?" en":""}" data-c="${i}"${en?"":' lang="ja"'}>${en?esc(o):ruby(o)}</button>`).join(""); } }
   if(kind==="tiles"){ const ja=it.lang==="ja", t=ja?jaTiles(it):wTiles(it), d=ja?jaDecoys(it,t):wDecoys(it,t);
-    T={kind,ans:t,bank:shuffle([...t,...d]),line:[]}; html=`<div id="silLine" data-empty="Tap the words in order"></div><div id="silBank"></div>`; }
+    T={kind,ans:t,bank:shuffle([...t,...d]),line:[]}; html=`<div id="silLine" data-empty="Tap in order · tap again to undo"></div><div id="silBank"></div>`; }
   if(kind==="type"){ T={kind:"type"}; html=`<input id="silInput" lang="${it.lang}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${it.lang==="ja"?"Kana, kanji or romaji":"Type it in "+LANGS[it.lang].en}" aria-label="Your answer">`; }
-  const how=`<div class="how">${[["tap","Tap"],["type","Type"],["whisper","Whisper"]].map(([k,l])=>`<button data-how="${k}" aria-pressed="${HOW(it.lang)===k}">${l}</button>`).join("")}</div>`;
-  if(kind==="whisper"){ T={kind}; area.innerHTML=`<div class="silBtns w"><button class="primary" id="silShow">Say it under your breath, then check</button><div style="display:flex">${how}</div></div>`; return words(it); }
+  const how=`<div class="how">${[["tap","Tap"],["type","Type"],["whisper","Recall"]].map(([k,l])=>`<button data-how="${k}" aria-pressed="${HOW(it.lang)===k}">${l}</button>`).join("")}</div>`;
+  if(kind==="whisper"){ T={kind}; area.innerHTML=`<div class="silBtns w"><button class="primary" id="silShow">Think of your answer · reveal</button><div style="display:flex">${how}</div></div>`; return words(it); }
   area.innerHTML=html+`<div class="silBtns">${T.kind==="choice"?"":`<button class="primary" id="silCheck" disabled>Check</button>`}${how}</div>`;
   if(T.kind==="tiles") drawTiles();
   if(T.kind==="type"){ const i=$("silInput"); i.oninput=()=>$("silCheck").disabled=!i.value.trim(); i.onkeydown=ev=>{ if(ev.key==="Enter"&&!ev.isComposing&&ev.keyCode!==229){ ev.preventDefault(); if(i.value.trim()) check(); } }; }
   words(it); }
 function words(it){ // the card's wording, without "say"
   const jp=S.mode==="jp"&&it.jp, read=it.id.includes(".read.");
-  if(jp){ $("pCtx").textContent=read?(T.kind==="type"?"Type the reading":T.kind==="whisper"?"Read it under your breath":"What does this mean?"):it.key==="base"?"Which word is it?":isForm(it)?(T.kind==="type"?"Write the form":T.kind==="whisper"?"Say the form":"Choose the right form"):it.them?(T.kind==="tiles"?"Build your reply":T.kind==="choice"?"Choose your reply":"Your reply"):T.kind==="tiles"?"Build the sentence":"The whole sentence"; if(read) $("pRefs").hidden=true; }
+  if(jp){ if(!cur().peek)$("studyStage").textContent=T.kind==="choice"||T.kind==="tiles"?"With choices":"From memory"; $("pCtx").textContent=read?(T.kind==="type"?"Type the reading":T.kind==="whisper"?"Recall the reading":"What does this mean?"):it.key==="base"?"Which word is it?":isForm(it)?(T.kind==="type"?"Write the form":T.kind==="whisper"?"Recall the form":"Choose the right form"):it.them?(T.kind==="tiles"?"Build your reply":T.kind==="choice"?"Choose your reply":"Your reply"):T.kind==="tiles"?"Build the sentence":"The whole sentence"; if(read) $("pRefs").hidden=true; }
   $("aHint").hidden=read&&T.kind==="choice"||!it.hint&&!jp; $("manualjp").hidden=true; }
 function drawTiles(){ const h=i=>it0().lang==="ja"?ruby(nude(T.bank[i])):esc(T.bank[i]), lang=it0().lang;
   $("silLine").innerHTML=T.line.map((b,k)=>`<button class="tile" lang="${lang}" data-back="${k}">${h(b)}</button>`).join("");
@@ -2937,15 +3100,15 @@ function check(){ if(!T||!$("fb").hidden) return; const it=it0(), e=cur(); let t
 function show1(J,text,note){ const it=it0(); area.querySelectorAll("button,input").forEach(b=>b.disabled=true); const meet=S.mode==="meet"&&J.st==="ok";
   showResult(J,text,""); if(meet) return;
   const say1=it.lang==="ja"?ruby(it.ans||it.plain):esc(it.plain);
-  if(J.st==="ok"){ if(it.jp&&!J.manual) $("fbTitle").textContent=cur().peek?"Correct with help":cur().missed||cur().req?"Correct this time":"Correct"; if(note){ $("fbMsg").textContent=note; $("fbMsg").hidden=false; } else if(/^Reading matched/.test($("fbMsg").textContent)) $("fbMsg").hidden=true; }
+  if(J.st==="ok"){ if((it.jp||it.tiles)&&!J.manual) $("fbTitle").textContent=cur().peek?"Correct with help":cur().missed||cur().req?"Correct this time":"Correct"; if(note){ $("fbMsg").textContent=note; $("fbMsg").hidden=false; } else if(/^Reading matched/.test($("fbMsg").textContent)) $("fbMsg").hidden=true; }
   else if(J.st==="unsure"&&it.jp) $("fbTitle").textContent="Did you mean this?";
-  else if(J.st==="retry"&&S.mode!=="meet"){ $("fbMsg").innerHTML=esc(T.kind==="choice"?"The answer is":J.msg)+(it.id.includes(".read.")&&T.en?`<span class="fbmodel">${esc(T.right)}</span>`:`<span class="fbmodel">${say1}</span>`); $("fbMsg").hidden=false; }
-  $("fbSelf").hidden=S.mode!=="meet"||$("fbSelf").hidden; $("fbDetails").querySelector("span").textContent="You wrote"; $("fbDetails").hidden=T.kind==="choice"; $("dDiagRow").hidden=true; }
+  else if(!it.tiles&&!it.jp&&J.st==="retry"&&S.mode!=="meet"){ $("fbMsg").innerHTML=esc(T.kind==="choice"?"The answer is":J.msg)+(it.id.includes(".read.")&&T.en?`<span class="fbmodel">${esc(T.right)}</span>`:`<span class="fbmodel">${say1}</span>`); $("fbMsg").hidden=false; }
+  if(it.jp&&J.st==="retry"){$("fbMsg").textContent=T.en?T.right:"Your answer · "+text;$("fbMsg").hidden=false;} if(S.mode!=="meet"){area.hidden=true; $("fb").scrollIntoView({block:"nearest"});} $("fbSelf").hidden=S.mode!=="meet"||$("fbSelf").hidden; $("fbDetails").querySelector("span").textContent="You wrote"; $("fbDetails").hidden=T.kind==="choice"; $("dDiagRow").hidden=true; }
 area.onclick=ev=>{ const b=ev.target.closest("button"); if(!b||b.disabled||!T) return;
   if(b.id==="silCheck") return check();
-  if(b.dataset.how){ HOW(it0().lang); ST.how[it0().lang]=b.dataset.how; save(); render(it0()); if(T&&T.kind==="type") $("silInput").focus(); return; }
-  if(b.id==="silShow"){ $("pAns").hidden=false; $("pHint").hidden=true; $("aShow").hidden=true; b.outerHTML='<div class="sp2"><button class="secondary" data-w="0">Not yet</button><button class="primary" data-w="1">Got it</button></div>'; $("pAns").scrollIntoView({block:"nearest",behavior:"smooth"}); return; }
-  if(b.dataset.w){ cur().whis=true; return b.dataset.w==="1"?$("scYes").onclick():$("scNo").onclick(); }
+  if(b.dataset.how){ if(cur().revealed)cur().peek=true;HOW(it0().lang); ST.how[it0().lang]=b.dataset.how; save(); render(it0()); if(T&&T.kind==="type") $("silInput").focus(); return; }
+  if(b.id==="silShow"){ cur().revealed=true;JP.checkpoint();$("pAns").hidden=false; $("pHint").hidden=true; $("aShow").hidden=true; b.outerHTML='<div class="sp2"><button class="secondary" data-w="0">Not yet</button><button class="primary" data-w="1">Got it</button></div>'; $("pAns").scrollIntoView({block:"nearest",behavior:"smooth"}); return; }
+  if(b.dataset.w){ cur().whis=true;cur().revealed=false; return b.dataset.w==="1"?$("scYes").onclick():$("scNo").onclick(); }
   if(b.dataset.t!=null){ T.line.push(+b.dataset.t); return drawTiles(); }
   if(b.dataset.back!=null){ T.line.splice(+b.dataset.back,1); return drawTiles(); }
   if(b.dataset.c!=null){ const o=T.opts[+b.dataset.c], ok=o===T.right, it=it0(); cur().easy=true; b.classList.add(ok?"good":"bad"); if(!ok) area.querySelector(`[data-c="${T.opts.indexOf(T.right)}"]`).classList.add("good");
@@ -2953,7 +3116,7 @@ area.onclick=ev=>{ const b=ev.target.closest("button"); if(!b||b.disabled||!T) r
     show1(ok?{st:"ok",key:T.en?"":jaClean(plainOf(o))}:{st:"retry",msg:S.mode==="meet"?"That one answers a different question.":"",key:""},T.en?it.plain:plainOf(o)); } };
 function retry(){ const it=it0(); if(it.jp) JP.retrySpeech(); $("fb").hidden=true; if(!it.jp){ $("pAns").hidden=true; $("aShow").textContent="Show answer"; } render(it); }
 function set(v){ ST.silent=!!v; save(); document.body.dataset.silent=v?"1":""; if("speechSynthesis" in window) speechSynthesis.cancel(); }
-sw.onclick=()=>{ stopAll(); set(!on()); const e=cur(); if($("fb").hidden){ renderItem(); if(!e.graded&&S.mode==="jp") JP.checkpoint(); } else { sw.textContent=on()?"Speak":"Silent"; area.hidden=true; } toast(on()?"Silent: tap or type":"Speaking: tap the mic"); };
+sw.onclick=()=>{ stopAll(); set(!on()); const e=cur();if(e.revealed)e.peek=true;if(!e.graded){e.easy=false;e.whis=false;} if($("fb").hidden||!e.graded){ renderItem(); if(!e.graded&&S.mode==="jp") JP.checkpoint(); } else { sw.textContent=on()?"Speak":"Silent"; area.hidden=true; } toast(on()?"Silent: tap or type":"Speaking: tap the mic"); };
 
 /* ---------- home ---------- */
 const head=document.createElement("div"); head.className="modeSw"; head.setAttribute("role","group"); head.setAttribute("aria-label","How to practise");
@@ -3011,7 +3174,7 @@ bar.onclick=ev=>{ const b=ev.target.closest("button"); if(!b) return; if("x" in 
   R().words.unshift(v); R().words=R().words.slice(0,200); save(); b.textContent="Kept"; b.disabled=true; };
 
 /* called from grade(): how much a right answer is worth, and what still needs saying aloud */
-function credit(r,e,st,before){ if(st!=="ok") return; if(e.whis) return; if(on()){ if(e.easy&&r.b>2&&before.b<3) r.b=2; else if(e.easy&&r.b>before.b&&before.b>=3) r.b=before.b; if(!before.ok||before.sil) r.sil=1; } else delete r.sil; }
+function credit(r,e,st,before){ if(st!=="ok") return; if(on()){ if((e.easy||e.whis)&&r.b>2&&before.b<3) r.b=2; else if((e.easy||e.whis)&&r.b>before.b&&before.b>=3) r.b=before.b; if(!before.ok||before.sil) r.sil=1; } else delete r.sil; }
 return {on,render,retry,home,credit,open,list,hideGloss,judgeSilent,_:{jaTiles,jaDecoys,formChoices,readChoices,replyChoices,wTiles,wDecoys,toRomaji,loose,get T(){return T},check}};
 })();
 
